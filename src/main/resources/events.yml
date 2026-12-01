@@ -1,0 +1,80 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║                     RadiantPvP · events.yml                    ║
+# ╚══════════════════════════════════════════════════════════════╝
+
+# Programador de minieventos automáticos.
+scheduler:
+  enabled: true
+  # Jugadores conectados mínimos para lanzar un evento automático.
+  min-players: 2
+  # Avisos previos (segundos antes de empezar).
+  warnings: [300, 60, 10]
+
+koth:
+  # Intervalo entre KOTH automáticos. 0 = solo manual (/pvp koth start).
+  every: 60m
+  # Tiempo de captura por defecto (se puede cambiar por colina).
+  capture-time: 60s
+  # Duración máxima del evento sin ganador.
+  max-duration: 15m
+  # Altura de la zona por encima/debajo del centro.
+  height: 4
+  # Interrumpir la captura si el capturador sale de la zona / recibe daño.
+  reset-on-leave: true
+  reset-on-damage: true
+  # Quién ve la BossBar: all (todo el servidor) o world (solo ese mundo).
+  bossbar-scope: all
+  bossbar-text: "<#EF4444><bold>♛ KOTH %hill%</bold></#EF4444> <dark_gray>·</dark_gray> <#FCA5A5>%status%</#FCA5A5>"
+  status-idle: "nadie capturando · %location%"
+  status-capturing: "%player% %progress%/%capture%s"
+  status-contested: "¡disputada! (%count% jugadores)"
+  rewards:
+    points: 50
+    money: 500
+    commands:
+      - "give %player% diamond 5"
+  # Colinas: nombre: { center: "mundo,x,y,z", radius: 5, capture-time: 60s }
+  # /pvp koth create <nombre> [radio] las añade aquí.
+  hills: {}
+
+supply-drop:
+  every: 45m
+  # Cuenta atrás desde el anuncio hasta que cae el cofre.
+  fall-delay: 30s
+  # Tiempo junto al cofre (sin recibir daño) para abrirlo.
+  unlock-time: 10s
+  unlock-radius: 4
+  # Interrumpir la apertura al recibir daño / salir del radio.
+  reset-on-damage: true
+  reset-on-leave: true
+  # El cofre desaparece este tiempo después de aterrizar.
+  despawn-after: 5m
+  bossbar-scope: all
+  bossbar-incoming: "<#EF4444><bold>✦ SUPPLY DROP</bold></#EF4444> <dark_gray>·</dark_gray> <#FCA5A5>cae en %time% · %location%</#FCA5A5>"
+  bossbar-landed: "<#EF4444><bold>✦ SUPPLY DROP</bold></#EF4444> <dark_gray>·</dark_gray> <#FCA5A5>%status% · %location%</#FCA5A5>"
+  status-locked: "bloqueado"
+  status-unlocking: "%player% abriendo %progress%/%unlock%s"
+  status-open: "abierto · desaparece en %time%"
+  # Ubicaciones fijas ("mundo,x,y,z"); si está vacío se usa random-area.
+  locations: []
+  random-area:
+    enabled: true
+    world: world
+    center-x: 0
+    center-z: 0
+    radius: 500
+  # Botín: cada entrada tiene "chance" (0-1) y amount puede ser rango "1-3".
+  loot:
+    - {material: DIAMOND, amount: "2-5", chance: 0.8}
+    - {material: GOLDEN_APPLE, amount: "2-4", chance: 0.9}
+    - {material: ENCHANTED_GOLDEN_APPLE, amount: 1, chance: 0.15}
+    - {material: ENDER_PEARL, amount: "2-6", chance: 0.7}
+    - {material: EXPERIENCE_BOTTLE, amount: "8-16", chance: 0.6}
+    - {material: DIAMOND_SWORD, enchants: {sharpness: 3, unbreaking: 2}, chance: 0.35, name: "<#EF4444>Hoja del Saqueador"}
+    - {material: DIAMOND_CHESTPLATE, enchants: {protection: 3}, chance: 0.25}
+    - {material: TOTEM_OF_UNDYING, amount: 1, chance: 0.1}
+    - {material: NETHERITE_INGOT, amount: 1, chance: 0.08}
+  rewards:
+    points: 20
+    money: 0
+    commands: []

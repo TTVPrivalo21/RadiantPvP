@@ -1,0 +1,86 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║                    RadiantPvP · streaks.yml                    ║
+# ╚══════════════════════════════════════════════════════════════╝
+
+# Anunciar cuando alguien corta una racha de al menos estas kills.
+announce-end-min: 5
+
+# Evita farmear al mismo jugador: kills repetidas sobre la misma víctima dentro de este
+# tiempo no cuentan (ni racha, ni ELO, ni recompensas). 0 = desactivado.
+anti-farm:
+  same-victim-cooldown: 5m
+
+# Recompensa base por cada kill válida.
+per-kill:
+  points: 1
+  money: 0
+
+# Rachas escalonadas. La clave es el número de kills.
+# repeat-every: vuelve a disparar cada N kills por encima de la clave (15, 20, 25...).
+# effects: "efecto:nivel:segundos" (nivel 1 = I). commands: se ejecutan desde consola (%player%).
+tiers:
+  '3':
+    broadcast: "<#F87171>🔥 <#EF4444>%player%</#EF4444> lleva una racha de <#EF4444>%streak%</#EF4444> kills.</#F87171>"
+    sound: "entity.experience_orb.pickup:1:1.2"
+    particle: FLAME
+    rewards:
+      effects:
+        - "speed:1:8"
+      points: 5
+      money: 0
+      commands: []
+  '5':
+    broadcast: "<#EF4444><bold>🔥 RACHA</bold></#EF4444> <#EF4444>%player%</#EF4444> <#FCA5A5>está imparable: <#EF4444>%streak%</#EF4444> kills.</#FCA5A5>"
+    title: "<#EF4444><bold>RACHA x%streak%</bold></#EF4444>"
+    sound: "entity.blaze.shoot:1:0.8"
+    particle: LAVA
+    rewards:
+      effects:
+        - "regeneration:1:6"
+        - "speed:1:10"
+      points: 10
+      money: 50
+      commands: []
+  '10':
+    broadcast: "<#EF4444><bold>☠ MASACRE</bold></#EF4444> <#EF4444>%player%</#EF4444> <#FCA5A5>alcanza <#EF4444>%streak%</#EF4444> kills seguidas.</#FCA5A5>"
+    title: "<#EF4444><bold>MASACRE</bold></#EF4444>"
+    sound: "entity.wither.spawn:0.6:1.4"
+    particle: SOUL_FIRE_FLAME
+    rewards:
+      effects:
+        - "strength:1:8"
+        - "absorption:2:30"
+      points: 25
+      money: 150
+      commands: []
+  '15':
+    repeat-every: 5
+    broadcast: "<#EF4444><bold>♛ LEYENDA</bold></#EF4444> <#EF4444>%player%</#EF4444> <#FCA5A5>suma <#EF4444>%streak%</#EF4444> kills. ¡Que alguien lo pare!</#FCA5A5>"
+    title: "<#EF4444><bold>LEYENDA x%streak%</bold></#EF4444>"
+    sound: "ui.toast.challenge_complete:1:1"
+    particle: TOTEM_OF_UNDYING
+    rewards:
+      effects:
+        - "strength:1:10"
+        - "resistance:1:10"
+      points: 50
+      money: 300
+      commands: []
+
+bounty:
+  enabled: true
+  # Bounty automático sobre rachas altas.
+  auto:
+    enabled: true
+    # Racha a partir de la cual se pone precio a su cabeza.
+    start-at: 5
+    # Cantidad inicial al llegar a start-at.
+    base: 100
+    # Cantidad añadida por cada kill adicional.
+    per-kill: 50
+  # Bounty por comando (/bounty <jugador> <cantidad>).
+  command:
+    enabled: true
+    minimum: 10
+  # Si muere sin asesino (vacío, caída...) ¿se pierde la recompensa?
+  clear-on-death-without-killer: false

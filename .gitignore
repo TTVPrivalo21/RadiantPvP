@@ -1,0 +1,27 @@
+# Build
+target/
+*.jar
+*.class
+
+# Plugin runtime files
+.last-version
+.secret
+
+# Local test servers
+run/
+server/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+bin/
+out/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

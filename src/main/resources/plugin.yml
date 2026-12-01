@@ -1,0 +1,43 @@
+name: RadiantPvP
+version: '${project.version}'
+main: dev.privalo.pvp.RadiantPvP
+api-version: '1.21'
+description: '${project.description}'
+author: Privalo21
+website: https://github.com/TTVPrivalo21/RadiantPvP
+softdepend: [PlaceholderAPI, Vault, WorldGuard]
+
+commands:
+  pvp:
+    description: Comando principal de RadiantPvP (hud, stats, top, koth, drop, safezone, arena, reload).
+    usage: /pvp help
+    aliases: [radiantpvp, rpvp]
+  duel:
+    description: Reta a otros jugadores a un duelo 1v1, 2v2 o FFA.
+    usage: /duel <jugador> [kit]
+    aliases: [duelo]
+  bounty:
+    description: Pon o consulta recompensas por la cabeza de un jugador.
+    usage: /bounty <jugador> <cantidad>
+    aliases: [recompensa]
+
+permissions:
+  radiantpvp.use:
+    description: Comandos básicos (/pvp hud, stats, top).
+    default: true
+  radiantpvp.duel:
+    description: Usar /duel.
+    default: true
+  radiantpvp.bounty:
+    description: Usar /bounty.
+    default: true
+  radiantpvp.combat.bypass:
+    description: Nunca recibe etiqueta de combate ni penalizaciones.
+    default: false
+  radiantpvp.admin:
+    description: Administración (reload, koth, drop, safezone, arena, avisos de actualización).
+    default: op
+    children:
+      radiantpvp.use: true
+      radiantpvp.duel: true
+      radiantpvp.bounty: true

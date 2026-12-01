@@ -1,0 +1,97 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║                     RadiantPvP · combat.yml                    ║
+# ╚══════════════════════════════════════════════════════════════╝
+
+# Duración de la etiqueta de combate (se renueva con cada golpe).
+duration: 15s
+
+# Qué daño PvP etiqueta a ambos jugadores.
+tag-on:
+  melee: true
+  projectiles: true
+  # Cristales del End, TNT, camas/anclas cuando el juego conoce al causante.
+  explosions: true
+  # Pociones arrojadizas/persistentes con efectos dañinos.
+  potions: true
+
+display:
+  # Temporizador en la ActionBar (se cede al HUD durante unos segundos tras golpear).
+  actionbar: true
+  actionbar-text: "<#EF4444>⚔ En combate</#EF4444> <dark_gray>·</dark_gray> <#FCA5A5>%time%</#FCA5A5> <dark_gray>·</dark_gray> <#F87171>%opponent%</#F87171>"
+  bossbar: true
+  bossbar-text: "<#EF4444><bold>EN COMBATE</bold></#EF4444> <#FCA5A5>%time%</#FCA5A5>"
+  # Sonido al entrar en combate (clave de sonido de Minecraft, volumen, tono). Vacío = sin sonido.
+  tag-sound: "entity.player.attack.strong:0.6:0.8"
+  untag-sound: "block.note_block.chime:0.6:1.4"
+
+# Castigo al desconectarse estando en combate.
+logout:
+  # KILL = muere y suelta el inventario al instante
+  # NPC  = deja un maniquí con su vida; si lo matan, pierde el inventario
+  # NONE = solo penalizaciones de racha/ELO
+  punishment: NPC
+  # ¿Castigar también si el servidor le expulsa (kick)?
+  punish-on-kick: false
+  npc:
+    # Tiempo que el maniquí permanece en el mundo.
+    lifetime: 30s
+    # Entidad viva usada como maniquí (VILLAGER, ZOMBIE, HUSK, PIGLIN...).
+    entity: VILLAGER
+    name: "<#EF4444>☠ %player%</#EF4444> <#FCA5A5>(desconectado)</#FCA5A5>"
+  penalties:
+    reset-streak: true
+    elo-loss: 15
+    points-loss: 0
+    # Contar como muerte en las estadísticas.
+    add-death: true
+  broadcast: true
+
+# Comandos bloqueados en combate (sin "/"; también bloquea "plugin:comando").
+blocked-commands:
+  - home
+  - homes
+  - sethome
+  - spawn
+  - tp
+  - tpa
+  - tpahere
+  - tpaccept
+  - tpyes
+  - warp
+  - warps
+  - back
+  - fly
+  - ec
+  - enderchest
+  - echest
+  - rtp
+  - wild
+  - hub
+  - lobby
+  - vanish
+  - v
+  - god
+  - heal
+  - feed
+  - kit
+
+restrictions:
+  disable-flight: true
+  disable-elytra: true
+  # Bloquear perlas/teletransportes hacia una zona segura.
+  block-teleport-into-safezone: true
+
+safezones:
+  enabled: true
+  # Desactiva el PvP dentro de las zonas seguras.
+  disable-pvp: true
+  # Fuerza del empuje al intentar entrar en combate.
+  push-strength: 0.9
+  # Partículas rojas en el borde al rebotar.
+  particles: true
+  # Regiones de WorldGuard que cuentan como zona segura (si WorldGuard está instalado).
+  worldguard-regions:
+    - spawn
+  # Zonas por coordenadas. /pvp safezone las crea aquí automáticamente.
+  # Formato: nombre: { world: world, min: "x,y,z", max: "x,y,z" }
+  zones: {}

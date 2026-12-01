@@ -1,0 +1,211 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║                     RadiantPvP · config.yml                    ║
+# ╚══════════════════════════════════════════════════════════════╝
+# Textos en MiniMessage (https://docs.advntr.dev/minimessage/format.html).
+# Paleta: <#EF4444> rojo principal · <#F87171> rojo medio · <#FCA5A5> rojo claro.
+# Duraciones: "15s", "2m", "1h30m" o un número (segundos).
+# Las claves que falten aquí usan el valor por defecto del .jar.
+
+# Mundos donde RadiantPvP no actúa (etiqueta de combate, rachas, HUD, eventos).
+disabled-worlds: []
+
+storage:
+  # sqlite (plugins/RadiantPvP/stats.db) o yaml (plugins/RadiantPvP/data/stats.yml).
+  # Si SQLite no está disponible se usa YAML automáticamente.
+  type: sqlite
+  # Cada cuánto se guardan en disco las estadísticas modificadas (asíncrono).
+  save-interval: 60s
+
+elo:
+  enabled: true
+  start: 1000
+  # Factor K: cuánto ELO se mueve por combate.
+  k-factor: 32
+  minimum: 100
+
+# Moneda de recompensas y bounties: auto (Vault si existe, si no puntos), vault o points.
+currency: auto
+
+hud:
+  # Valor por defecto para jugadores nuevos (cada uno lo cambia con /pvp hud).
+  default-enabled: true
+  # Segundos que se muestra el indicador de golpe tras pegar.
+  display-time: 3s
+  # Tiempo máximo entre golpes para mantener el combo.
+  combo-timeout: 2.5s
+  # Indicador tras golpear. %damage% %target% %health% %max_health% %combo% %bar%
+  hit: "<#EF4444>⚔ <#FCA5A5>-%damage%</#FCA5A5> <dark_gray>|</dark_gray> <#F87171>%target%</#F87171> <#FCA5A5>%health%❤</#FCA5A5> %bar% <dark_gray>|</dark_gray> <#EF4444>Combo x%combo%</#EF4444>"
+  # Barra de vida del rival: caracteres y colores.
+  bar-length: 10
+  bar-char: "▌"
+  bar-full: "<#EF4444>"
+  bar-empty: "<dark_gray>"
+
+update-checker:
+  enabled: true
+  # "github" (GitHub Releases) o "spigot" (SpigotMC vía api.spiget.org)
+  source: "github"
+  github-repo: "TTVPrivalo21/RadiantPvP"
+  # Página de autor en SpigotMC (enlace de descarga si no hay ID de recurso).
+  spigot-author-url: "https://www.spigotmc.org/resources/authors/thekillerv2.1619961/"
+  # ID numérico del recurso en SpigotMC. 0 = sin comprobar en Spigot.
+  spigot-resource-id: 0
+  # Aviso clicable a jugadores con radiantpvp.admin al conectarse.
+  notify-admins-on-join: true
+
+messages:
+  prefix: "<#EF4444><bold>PvP</bold></#EF4444> <dark_gray>»</dark_gray> "
+  no-permission: "<#FCA5A5>No tienes permiso para hacer eso."
+  players-only: "<#FCA5A5>Este comando solo puede usarlo un jugador."
+  player-not-found: "<#FCA5A5>No se encontró al jugador <#EF4444>%player%</#EF4444>."
+  invalid-number: "<#FCA5A5>'<#EF4444>%value%</#EF4444>' no es un número válido."
+  reloaded: "<#F87171>Configuración recargada <dark_gray>(%ms% ms)</dark_gray>."
+  version: "<#F87171>RadiantPvP <#FCA5A5>%version%</#FCA5A5> · almacenamiento <#FCA5A5>%storage%</#FCA5A5> · moneda <#FCA5A5>%currency%</#FCA5A5>"
+  update-available: "<#F87171>Nueva versión de RadiantPvP: <#FCA5A5>%installed%</#FCA5A5> → <#EF4444><bold>%latest%</bold></#EF4444> (%source%). <click:open_url:'%url%'><hover:show_text:'<#FCA5A5>%url%'><#EF4444><u>Descargar</u></#EF4444></hover></click>"
+  help: |-
+    <#EF4444><bold>RadiantPvP</bold></#EF4444> <dark_gray>·</dark_gray> <#FCA5A5>comandos</#FCA5A5>
+    <#F87171>/pvp hud</#F87171> <gray>activa/desactiva el HUD de combate</gray>
+    <#F87171>/pvp stats [jugador]</#F87171> <gray>estadísticas</gray>
+    <#F87171>/pvp top [kills|deaths|kd|streak|best|elo|duels|points]</#F87171> <gray>clasificación</gray>
+    <#F87171>/duel <jugador> [kit]</#F87171> <gray>duelo 1v1 · /duel 2v2 · /duel ffa</gray>
+    <#F87171>/bounty <jugador> <cantidad></#F87171> <gray>recompensa por su cabeza</gray>
+  help-admin: |-
+    <#F87171>/pvp koth <start|stop|list|create|delete></#F87171> <gray>Rey de la Colina</gray>
+    <#F87171>/pvp drop <start|stop|addloc|clearlocs|list></#F87171> <gray>Supply Drop</gray>
+    <#F87171>/pvp safezone <pos1|pos2|create|delete|list></#F87171> <gray>zonas seguras</gray>
+    <#F87171>/pvp arena <create|addspawn|clearspawns|delete|tp|list></#F87171> <gray>arenas de duelo</gray>
+    <#F87171>/pvp reload</#F87171> <gray>· </gray><#F87171>/pvp version</#F87171>
+
+  # ── HUD ──
+  hud-on: "<#F87171>HUD de combate <#EF4444><bold>activado</bold></#EF4444>."
+  hud-off: "<#F87171>HUD de combate <gray>desactivado</gray>."
+
+  # ── Estadísticas ──
+  stats-loading: "<gray>Buscando estadísticas de <#FCA5A5>%player%</#FCA5A5>..."
+  stats: |-
+    <#EF4444><bold>%player%</bold></#EF4444> <dark_gray>·</dark_gray> <#FCA5A5>estadísticas PvP</#FCA5A5>
+    <#F87171>Kills</#F87171> <white>%kills%</white>  <#F87171>Muertes</#F87171> <white>%deaths%</white>  <#F87171>K/D</#F87171> <white>%kd%</white>
+    <#F87171>Racha</#F87171> <white>%streak%</white>  <#F87171>Racha máx.</#F87171> <white>%best_streak%</white>
+    <#F87171>Duelos</#F87171> <white>%duel_wins%</white><gray>V</gray> <white>%duel_losses%</white><gray>D</gray>  <#F87171>ELO</#F87171> <white>%elo%</white>
+    <#F87171>Puntos</#F87171> <white>%points%</white>  <#F87171>Bounty</#F87171> <white>%bounty%</white>
+  top-header: "<#EF4444><bold>Top %stat%</bold></#EF4444> <dark_gray>·</dark_gray> <#FCA5A5>%count% jugadores</#FCA5A5>"
+  top-line: "<#F87171>#%rank%</#F87171> <white>%player%</white> <dark_gray>—</dark_gray> <#FCA5A5>%value%</#FCA5A5>"
+  top-empty: "<gray>Todavía no hay estadísticas."
+  top-invalid: "<#FCA5A5>Estadística desconocida. Usa: kills, deaths, kd, streak, best, elo, duels, points."
+
+  # ── Combate ──
+  combat-tagged: "<#EF4444><bold>¡EN COMBATE!</bold></#EF4444> <#FCA5A5>No te desconectes durante <#EF4444>%time%</#EF4444>.</#FCA5A5>"
+  combat-untagged: "<#F87171>Ya no estás en combate."
+  combat-command-blocked: "<#FCA5A5>No puedes usar <#EF4444>/%command%</#EF4444> en combate (<#EF4444>%time%</#EF4444>)."
+  combat-no-flight: "<#FCA5A5>No puedes volar en combate."
+  combat-no-elytra: "<#FCA5A5>Las elytras están desactivadas en combate."
+  combat-safezone-blocked: "<#FCA5A5>No puedes entrar en una zona segura en combate."
+  combat-safezone-pvp: "<#FCA5A5>El PvP está desactivado en zonas seguras."
+  combat-log-broadcast: "<#EF4444>☠ %player%</#EF4444> <#FCA5A5>se desconectó en combate y fue castigado.</#FCA5A5>"
+  combat-log-npc-broadcast: "<#EF4444>☠ %player%</#EF4444> <#FCA5A5>se desconectó en combate: su maniquí sigue en el mundo <#EF4444>%time%</#EF4444>.</#FCA5A5>"
+  combat-log-npc-killed: "<#EF4444>%killer%</#EF4444> <#FCA5A5>mató al maniquí de</#FCA5A5> <#EF4444>%player%</#EF4444><#FCA5A5>.</#FCA5A5>"
+  combat-log-punished: "<#EF4444><bold>Te desconectaste en combate.</bold></#EF4444> <#FCA5A5>Tu maniquí murió y perdiste tu inventario.</#FCA5A5>"
+  combat-log-penalty: "<#FCA5A5>Penalización por desconexión: racha reiniciada y <#EF4444>-%elo% ELO</#EF4444>.</#FCA5A5>"
+  combat-log-survived: "<#F87171>Tu maniquí sobrevivió mientras estabas desconectado."
+
+  # ── Rachas y bounties ──
+  streak-ended: "<#EF4444>%killer%</#EF4444> <#FCA5A5>cortó la racha de <#EF4444>%streak%</#EF4444> kills de</#FCA5A5> <#EF4444>%victim%</#EF4444><#FCA5A5>.</#FCA5A5>"
+  kill-message: "<#F87171>Mataste a <#EF4444>%victim%</#EF4444> · racha <#FCA5A5>%streak%</#FCA5A5> · ELO <#FCA5A5>%elo_change%</#FCA5A5>"
+  death-message: "<#F87171>Te mató <#EF4444>%killer%</#EF4444> · ELO <#FCA5A5>%elo_change%</#FCA5A5>"
+  anti-farm: "<#FCA5A5>Ya mataste a <#EF4444>%victim%</#EF4444> hace poco: esta baja no cuenta."
+  bounty-auto: "<#EF4444><bold>BOUNTY</bold></#EF4444> <#FCA5A5>La cabeza de <#EF4444>%player%</#EF4444> vale ahora <#EF4444>%amount%</#EF4444> (racha %streak%).</#FCA5A5>"
+  bounty-placed: "<#EF4444><bold>BOUNTY</bold></#EF4444> <#FCA5A5><#EF4444>%sender%</#EF4444> puso <#EF4444>%amount%</#EF4444> por la cabeza de <#EF4444>%player%</#EF4444> (total %total%).</#FCA5A5>"
+  bounty-claimed: "<#EF4444><bold>BOUNTY</bold></#EF4444> <#EF4444>%killer%</#EF4444> <#FCA5A5>cobró <#EF4444>%amount%</#EF4444> por la cabeza de</#FCA5A5> <#EF4444>%victim%</#EF4444><#FCA5A5>.</#FCA5A5>"
+  bounty-check: "<#F87171>Recompensa por <#EF4444>%player%</#EF4444>: <#FCA5A5>%amount%</#FCA5A5>"
+  bounty-list-header: "<#EF4444><bold>Recompensas activas</bold></#EF4444>"
+  bounty-list-line: "<#F87171>%player%</#F87171> <dark_gray>—</dark_gray> <#FCA5A5>%amount%</#FCA5A5>"
+  bounty-list-empty: "<gray>No hay recompensas activas."
+  bounty-usage: "<#FCA5A5>Uso: <#EF4444>/bounty <jugador> <cantidad></#EF4444> · <#EF4444>/bounty check <jugador></#EF4444> · <#EF4444>/bounty list</#EF4444>"
+  bounty-self: "<#FCA5A5>No puedes poner recompensa por tu propia cabeza."
+  bounty-min: "<#FCA5A5>La recompensa mínima es <#EF4444>%amount%</#EF4444>."
+  bounty-no-funds: "<#FCA5A5>No tienes suficiente (<#EF4444>%amount%</#EF4444>)."
+  reward-received: "<#F87171>Recompensa: <#FCA5A5>%amount%</#FCA5A5>"
+
+  # ── Duelos ──
+  duel-usage: "<#FCA5A5>Uso: <#EF4444>/duel <jugador> [kit]</#EF4444> · <#EF4444>/duel 2v2 <aliado> <rival1> <rival2> [kit]</#EF4444> · <#EF4444>/duel ffa <j1> <j2> ... [kit]</#EF4444> · <#EF4444>/duel accept|deny|cancel|kits</#EF4444>"
+  duel-invite: "<#EF4444><bold>⚔ DUELO</bold></#EF4444> <#FCA5A5><#EF4444>%sender%</#EF4444> te reta: <#EF4444>%mode%</#EF4444> · kit <#EF4444>%kit%</#EF4444> · %players%</#FCA5A5>\n<click:run_command:'/duel accept %id%'><hover:show_text:'<#F87171>Aceptar el duelo'><#EF4444><bold>[ACEPTAR]</bold></#EF4444></hover></click> <click:run_command:'/duel deny %id%'><hover:show_text:'<gray>Rechazar el duelo'><gray><bold>[RECHAZAR]</bold></gray></hover></click> <dark_gray>(%time%)</dark_gray>"
+  duel-sent: "<#F87171>Reto enviado (<#FCA5A5>%mode%</#FCA5A5>, kit <#FCA5A5>%kit%</#FCA5A5>). Expira en <#FCA5A5>%time%</#FCA5A5>."
+  duel-accepted: "<#EF4444>%player%</#EF4444> <#FCA5A5>aceptó el duelo <dark_gray>(%accepted%/%total%)</dark_gray>.</#FCA5A5>"
+  duel-denied: "<#EF4444>%player%</#EF4444> <#FCA5A5>rechazó el duelo.</#FCA5A5>"
+  duel-expired: "<#FCA5A5>El reto de duelo expiró."
+  duel-cancelled: "<#FCA5A5>El reto de duelo fue cancelado."
+  duel-no-request: "<#FCA5A5>No tienes retos de duelo pendientes."
+  duel-self: "<#FCA5A5>No puedes retarte a ti mismo."
+  duel-duplicate: "<#FCA5A5>Un jugador aparece dos veces en el reto."
+  duel-busy: "<#EF4444>%player%</#EF4444> <#FCA5A5>está ocupado (duelo, combate o reto pendiente).</#FCA5A5>"
+  duel-unknown-kit: "<#FCA5A5>Kit desconocido: <#EF4444>%kit%</#EF4444>. Usa <#EF4444>/duel kits</#EF4444>."
+  duel-kits: "<#F87171>Kits: <#FCA5A5>%kits%</#FCA5A5>"
+  duel-no-arena: "<#FCA5A5>No hay ninguna arena libre con <#EF4444>%needed%</#EF4444> puntos de aparición."
+  duel-ffa-size: "<#FCA5A5>Un FFA necesita entre 3 y <#EF4444>%max%</#EF4444> jugadores."
+  duel-starting: "<#F87171>Duelo en <#EF4444>%arena%</#EF4444> · <#FCA5A5>%mode%</#FCA5A5> · kit <#FCA5A5>%kit%</#FCA5A5>"
+  duel-countdown-title: "<#EF4444><bold>%seconds%</bold></#EF4444>"
+  duel-countdown-subtitle: "<#FCA5A5>Prepárate</#FCA5A5>"
+  duel-fight-title: "<#EF4444><bold>¡A LUCHAR!</bold></#EF4444>"
+  duel-eliminated: "<#EF4444>%player%</#EF4444> <#FCA5A5>fue eliminado%by%.</#FCA5A5>"
+  duel-eliminated-by: " por <#EF4444>%killer%</#EF4444>"
+  duel-won: "<#EF4444><bold>⚔</bold></#EF4444> <#EF4444>%winners%</#EF4444> <#FCA5A5>ganó el duelo <dark_gray>(%mode% · %arena%)</dark_gray> contra</#FCA5A5> <#EF4444>%losers%</#EF4444>"
+  duel-draw: "<#FCA5A5>El duelo en <#EF4444>%arena%</#EF4444> terminó en empate por tiempo.</#FCA5A5>"
+  duel-win-title: "<#EF4444><bold>VICTORIA</bold></#EF4444>"
+  duel-lose-title: "<#F87171><bold>DERROTA</bold></#F87171>"
+  duel-elo: "<#F87171>ELO <#FCA5A5>%elo_change%</#FCA5A5> <dark_gray>→</dark_gray> <#EF4444>%elo%</#EF4444>"
+  duel-command-blocked: "<#FCA5A5>No puedes usar comandos durante un duelo."
+
+  # ── Arenas ──
+  arena-created: "<#F87171>Arena <#EF4444>%arena%</#EF4444> creada. Añade puntos con <#EF4444>/pvp arena addspawn %arena%</#EF4444>."
+  arena-exists: "<#FCA5A5>La arena <#EF4444>%arena%</#EF4444> ya existe."
+  arena-unknown: "<#FCA5A5>Arena desconocida: <#EF4444>%arena%</#EF4444>."
+  arena-spawn-added: "<#F87171>Punto <#EF4444>#%index%</#EF4444> añadido a <#EF4444>%arena%</#EF4444>."
+  arena-spawns-cleared: "<#F87171>Puntos de <#EF4444>%arena%</#EF4444> borrados."
+  arena-deleted: "<#F87171>Arena <#EF4444>%arena%</#EF4444> eliminada."
+  arena-in-use: "<#FCA5A5>La arena <#EF4444>%arena%</#EF4444> está en uso."
+  arena-list: "<#F87171>Arenas: <#FCA5A5>%arenas%</#FCA5A5>"
+  arena-usage: "<#FCA5A5>Uso: <#EF4444>/pvp arena <create|addspawn|clearspawns|delete|tp|list> [nombre]</#EF4444>"
+
+  # ── Zonas seguras ──
+  safezone-pos: "<#F87171>Posición <#EF4444>%pos%</#EF4444> fijada en <#FCA5A5>%location%</#FCA5A5>."
+  safezone-need-pos: "<#FCA5A5>Primero marca <#EF4444>pos1</#EF4444> y <#EF4444>pos2</#EF4444> en el mismo mundo."
+  safezone-created: "<#F87171>Zona segura <#EF4444>%zone%</#EF4444> creada."
+  safezone-deleted: "<#F87171>Zona segura <#EF4444>%zone%</#EF4444> eliminada."
+  safezone-unknown: "<#FCA5A5>Zona segura desconocida: <#EF4444>%zone%</#EF4444>."
+  safezone-list: "<#F87171>Zonas seguras: <#FCA5A5>%zones%</#FCA5A5> <dark_gray>· WorldGuard: %worldguard%</dark_gray>"
+  safezone-usage: "<#FCA5A5>Uso: <#EF4444>/pvp safezone <pos1|pos2|create|delete|list> [nombre]</#EF4444>"
+
+  # ── KOTH ──
+  koth-start: "<#EF4444><bold>♛ KOTH</bold></#EF4444> <#FCA5A5>¡La colina <#EF4444>%hill%</#EF4444> está activa en <#EF4444>%location%</#EF4444>! Captúrala durante <#EF4444>%time%</#EF4444>.</#FCA5A5>"
+  koth-warning: "<#EF4444><bold>♛ KOTH</bold></#EF4444> <#FCA5A5>Empieza en <#EF4444>%time%</#EF4444>.</#FCA5A5>"
+  koth-capturing: "<#EF4444>%player%</#EF4444> <#FCA5A5>está capturando <#EF4444>%hill%</#EF4444>.</#FCA5A5>"
+  koth-interrupted: "<#FCA5A5>Captura interrumpida: <#EF4444>%reason%</#EF4444>.</#FCA5A5>"
+  koth-won: "<#EF4444><bold>♛ KOTH</bold></#EF4444> <#EF4444>%player%</#EF4444> <#FCA5A5>conquistó <#EF4444>%hill%</#EF4444>.</#FCA5A5>"
+  koth-ended: "<#EF4444><bold>♛ KOTH</bold></#EF4444> <#FCA5A5><#EF4444>%hill%</#EF4444> terminó sin ganador.</#FCA5A5>"
+  koth-already: "<#FCA5A5>Ya hay un KOTH activo."
+  koth-none: "<#FCA5A5>No hay ningún KOTH activo."
+  koth-no-hills: "<#FCA5A5>No hay colinas. Crea una con <#EF4444>/pvp koth create <nombre> [radio]</#EF4444>."
+  koth-unknown: "<#FCA5A5>Colina desconocida: <#EF4444>%hill%</#EF4444>."
+  koth-created: "<#F87171>Colina <#EF4444>%hill%</#EF4444> creada (radio <#FCA5A5>%radius%</#FCA5A5>)."
+  koth-deleted: "<#F87171>Colina <#EF4444>%hill%</#EF4444> eliminada."
+  koth-list: "<#F87171>Colinas: <#FCA5A5>%hills%</#FCA5A5> <dark_gray>· activo: %active%</dark_gray>"
+  koth-usage: "<#FCA5A5>Uso: <#EF4444>/pvp koth <start [colina]|stop|list|create <nombre> [radio]|delete <nombre>></#EF4444>"
+
+  # ── Supply Drop ──
+  drop-incoming: "<#EF4444><bold>✦ SUPPLY DROP</bold></#EF4444> <#FCA5A5>Caen suministros en <#EF4444>%location%</#EF4444> dentro de <#EF4444>%time%</#EF4444>.</#FCA5A5>"
+  drop-warning: "<#EF4444><bold>✦ SUPPLY DROP</bold></#EF4444> <#FCA5A5>Un drop de suministros caerá en <#EF4444>%time%</#EF4444>.</#FCA5A5>"
+  drop-landed: "<#EF4444><bold>✦ SUPPLY DROP</bold></#EF4444> <#FCA5A5>¡Ha aterrizado en <#EF4444>%location%</#EF4444>! Quédate junto al cofre <#EF4444>%time%</#EF4444> para abrirlo.</#FCA5A5>"
+  drop-unlocked: "<#EF4444><bold>✦ SUPPLY DROP</bold></#EF4444> <#EF4444>%player%</#EF4444> <#FCA5A5>abrió los suministros.</#FCA5A5>"
+  drop-interrupted: "<#FCA5A5>Apertura interrumpida: <#EF4444>%reason%</#EF4444>.</#FCA5A5>"
+  drop-locked: "<#FCA5A5>Este cofre está bloqueado: quédate cerca <#EF4444>%time%</#EF4444> sin recibir daño.</#FCA5A5>"
+  drop-expired: "<#EF4444><bold>✦ SUPPLY DROP</bold></#EF4444> <#FCA5A5>Los suministros desaparecieron.</#FCA5A5>"
+  drop-already: "<#FCA5A5>Ya hay un supply drop activo."
+  drop-none: "<#FCA5A5>No hay ningún supply drop activo."
+  drop-no-location: "<#FCA5A5>No hay ubicaciones para el drop. Añade una con <#EF4444>/pvp drop addloc</#EF4444> o configura <#EF4444>random-area</#EF4444>."
+  drop-loc-added: "<#F87171>Ubicación <#EF4444>#%index%</#EF4444> añadida."
+  drop-locs-cleared: "<#F87171>Ubicaciones de drop borradas."
+  drop-list: "<#F87171>Ubicaciones de drop: <#FCA5A5>%count%</#FCA5A5> <dark_gray>· activo: %active%</dark_gray>"
+  drop-usage: "<#FCA5A5>Uso: <#EF4444>/pvp drop <start [here]|stop|addloc|clearlocs|list></#EF4444>"
+  reason-left: "saliste de la zona"
+  reason-damage: "recibiste daño"
+  reason-contested: "zona disputada"

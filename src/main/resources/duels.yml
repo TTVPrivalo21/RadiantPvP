@@ -1,0 +1,71 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║                     RadiantPvP · duels.yml                     ║
+# ╚══════════════════════════════════════════════════════════════╝
+
+request-timeout: 60s
+countdown: 5
+max-duration: 5m
+# Espera tras el final antes de devolver a los jugadores.
+end-delay: 3s
+# Jugadores máximos en un FFA.
+ffa-max-players: 8
+# ¿Se puede retar a alguien que está en combate?
+allow-while-tagged: false
+# Kit si no se indica ninguno. "inventory" = inventario actual (se restaura al terminar).
+default-kit: inventory
+# ¿Los duelos 1v1 cambian el ELO?
+elo: true
+# Anunciar a todo el servidor el resultado.
+broadcast-result: true
+# Recompensa al ganador (por jugador ganador).
+reward:
+  points: 5
+  money: 0
+  commands: []
+
+# Kits. Cada ítem: material, amount, name, lore, enchants {encantamiento: nivel},
+# unbreakable, potion (tipo de poción base), slot (0-35).
+# Armadura: helmet, chestplate, leggings, boots, offhand.
+kits:
+  sword:
+    armor:
+      helmet: {material: IRON_HELMET}
+      chestplate: {material: IRON_CHESTPLATE}
+      leggings: {material: IRON_LEGGINGS}
+      boots: {material: IRON_BOOTS}
+      offhand: {material: SHIELD}
+    items:
+      - {material: DIAMOND_SWORD, enchants: {sharpness: 1}, slot: 0}
+      - {material: GOLDEN_APPLE, amount: 4, slot: 1}
+      - {material: COOKED_BEEF, amount: 16, slot: 8}
+  archer:
+    armor:
+      helmet: {material: CHAINMAIL_HELMET}
+      chestplate: {material: LEATHER_CHESTPLATE}
+      leggings: {material: CHAINMAIL_LEGGINGS}
+      boots: {material: LEATHER_BOOTS}
+    items:
+      - {material: STONE_SWORD, slot: 0}
+      - {material: BOW, enchants: {power: 2, infinity: 1}, slot: 1}
+      - {material: ARROW, amount: 1, slot: 9}
+      - {material: SPLASH_POTION, potion: STRONG_HEALING, amount: 1, slot: 2}
+      - {material: SPLASH_POTION, potion: STRONG_HEALING, amount: 1, slot: 3}
+      - {material: BREAD, amount: 16, slot: 8}
+  netherite:
+    armor:
+      helmet: {material: NETHERITE_HELMET, enchants: {protection: 4}}
+      chestplate: {material: NETHERITE_CHESTPLATE, enchants: {protection: 4}}
+      leggings: {material: NETHERITE_LEGGINGS, enchants: {protection: 4}}
+      boots: {material: NETHERITE_BOOTS, enchants: {protection: 4, feather_falling: 4}}
+      offhand: {material: TOTEM_OF_UNDYING}
+    items:
+      - {material: NETHERITE_SWORD, enchants: {sharpness: 5}, slot: 0}
+      - {material: NETHERITE_AXE, enchants: {sharpness: 5}, slot: 1}
+      - {material: ENCHANTED_GOLDEN_APPLE, amount: 2, slot: 2}
+      - {material: GOLDEN_APPLE, amount: 16, slot: 3}
+      - {material: ENDER_PEARL, amount: 8, slot: 4}
+      - {material: COOKED_BEEF, amount: 32, slot: 8}
+
+# Arenas. Créalas con /pvp arena create <nombre> y /pvp arena addspawn <nombre>.
+# Formato de cada punto: "mundo,x,y,z,yaw,pitch"
+arenas: {}
