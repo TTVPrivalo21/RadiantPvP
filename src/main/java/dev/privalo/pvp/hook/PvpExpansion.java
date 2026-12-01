@@ -86,7 +86,39 @@ public final class PvpExpansion extends PlaceholderExpansion {
             case "clan_kills" -> String.valueOf(clan.kills());
             case "clan_wins" -> String.valueOf(clan.duelWins());
             case "clan_ff" -> String.valueOf(clan.friendlyFire());
-            default -> null;
+            case "clan_deaths" -> String.valueOf(clan.deaths());
+            case "clan_kdr" -> String.format(Locale.ROOT, "%.2f", clan.kdr());
+            case "clan_bank" -> plugin.clans().format(clan.bank());
+            case "clan_bank_raw" -> Text.number(clan.bank());
+            case "clan_level" -> String.valueOf(clan.level());
+            case "clan_max_members" -> String.valueOf(plugin.clans().maxMembers(clan));
+            case "clan_chest_slots" -> String.valueOf(plugin.clans().chests().rows(clan) * 9);
+            case "clan_allies" -> String.valueOf(clan.allies().size());
+            case "clan_enemies" -> String.valueOf(clan.enemies().size());
+            case "clan_ally_list" -> names(clan.allies());
+            case "clan_enemy_list" -> names(clan.enemies());
+            case "clan_rank" -> String.valueOf(plugin.clans().rank(clan));
+            case "clan_war_kills" -> String.valueOf(clan.warKills());
+            case "clan_war_points" -> String.valueOf(clan.warPoints());
+            case "clan_has_home" -> String.valueOf(!clan.home().isEmpty());
+            default -> flag(clan, params);
         };
+    }
+
+    /** %radiantpvp_clan_flag_&lt;key&gt;% (e.g. clan_flag_ally-fire) → true/false. */
+    private static String flag(dev.privalo.pvp.clan.Clan clan, String params) {
+        if (!params.startsWith("clan_flag_")) {
+            return null;
+        }
+        dev.privalo.pvp.clan.ClanFlag flag = dev.privalo.pvp.clan.ClanFlag.parse(params.substring("clan_flag_".length()));
+        return flag == null ? null : String.valueOf(clan.flag(flag));
+    }
+
+    private String names(java.util.Collection<java.util.UUID> ids) {
+        java.util.List<String> names = new java.util.ArrayList<>();
+        for (dev.privalo.pvp.clan.Clan other : plugin.clans().resolve(ids)) {
+            names.add(other.name());
+        }
+        return names.isEmpty() ? "-" : String.join(", ", names);
     }
 }

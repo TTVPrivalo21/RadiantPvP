@@ -98,6 +98,8 @@ public final class RadiantPvP extends JavaPlugin {
         pm.registerEvents(updates, this);
         pm.registerEvents(clans, this);
         pm.registerEvents(menus, this);
+        pm.registerEvents(clans.chests(), this);
+        pm.registerEvents(clans.homes(), this);
 
         register("pvp", new PvpCommand(this));
         register("duel", new DuelCommand(this));

@@ -41,20 +41,35 @@ public final class Items {
 
     public ItemStack button(String key, String... kv) {
         ConfigurationSection section = plugin.clansConfig().getConfigurationSection("gui.items." + key);
-        Material material = section == null ? null : Material.matchMaterial(section.getString("material", "PAPER"));
-        if (material == null || material.isAir()) {
+        String material = section == null ? "PAPER" : section.getString("material", "PAPER");
+        return build(material, section == null ? key : section.getString("name", key),
+                section == null ? List.of() : section.getStringList("lore"), kv);
+    }
+
+    /** Any material/name/lore combination (flags use their own material and name from clans.yml → flags). */
+    public ItemStack build(String materialName, String name, List<String> lore, String... kv) {
+        Material material = Material.matchMaterial(materialName == null ? "PAPER" : materialName);
+        if (material == null || material.isAir() || !material.isItem()) {
             material = Material.PAPER;
         }
-        ItemStack item = new ItemStack(material);
+        return decorate(new ItemStack(material), name, lore, kv);
+    }
+
+    /** Puts the name and lore of gui.items.&lt;key&gt; on an existing item (e.g. the clan's own banner). */
+    public ItemStack decorate(ItemStack base, String key, String... kv) {
+        ConfigurationSection section = plugin.clansConfig().getConfigurationSection("gui.items." + key);
+        return decorate(base, section == null ? key : section.getString("name", key),
+                section == null ? List.of() : section.getStringList("lore"), kv);
+    }
+
+    private ItemStack decorate(ItemStack item, String name, List<String> loreLines, String... kv) {
         ItemMeta meta = item.getItemMeta();
-        meta.displayName(line(section == null ? key : section.getString("name", key), kv));
-        if (section != null) {
-            List<Component> lore = new ArrayList<>();
-            for (String line : section.getStringList("lore")) {
-                lore.add(line(line, kv));
-            }
-            meta.lore(lore);
+        meta.displayName(line(name, kv));
+        List<Component> lore = new ArrayList<>();
+        for (String line : loreLines) {
+            lore.add(line(line, kv));
         }
+        meta.lore(lore);
         meta.addItemFlags(ItemFlag.values());
         item.setItemMeta(meta);
         return item;

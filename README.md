@@ -15,11 +15,12 @@ It uses no resource pack or textures: everything is code, built from MiniMessage
 | Duels | `duels.yml` | `/duel` 1v1, 2v2 and FFA, clickable accept/deny, YAML kits or your own inventory (restored afterwards), arenas, countdown, ELO |
 | Mini-events | `events.yml` | KOTH and Supply Drop, scheduled or manual, with a red BossBar, capture timer that resets when you leave or take damage, and rewards |
 | HUD & Stats | `config.yml` | HUD with damage, rival health and combo (`/pvp hud`); async stats in SQLite (YAML fallback), top lists, PlaceholderAPI |
-| Clans (1.1.0) | `clans.yml` | Clans with LEADER/OFFICER/MEMBER ranks, invitations, friendly fire, clan chat, clan stats and a full GUI (main, members, invitations, top, confirmation) |
+| Clans | `clans.yml` | LEADER/OFFICER/MEMBER ranks, invitations and join requests, flags, alliances and rivalries with war points, clan home, shared chest (9→54 slots), bank and upgrades, banner, clan chat, stats and a full GUI |
+| Admin panels (1.2.0) | — | `/pvp admin` (KOTH, Supply Drop, safe zones, arenas, reload) and `/clan admin` (any clan, offline members included) |
 
 ## Installation
 1. Build it (see below) or take `target/RadiantPvP-<version>.jar`.
-2. Drop it into `plugins/` and start the server. It creates `config.yml`, `combat.yml`, `streaks.yml`, `duels.yml` and `events.yml`.
+2. Drop it into `plugins/` and start the server. It creates `config.yml`, `combat.yml`, `streaks.yml`, `duels.yml`, `events.yml` and `clans.yml`. On updates, keys added in the new version are written into your existing files automatically. Your values, comments and your own kits, tiers, arenas, hills and zones are kept.
 3. Optional plugins: **Vault** (+ an economy plugin) for money, **PlaceholderAPI**, **WorldGuard** (regions as safe zones).
 
 ## Commands
@@ -39,6 +40,7 @@ It uses no resource pack or textures: everything is code, built from MiniMessage
 | `/pvp safezone <pos1\|pos2\|create <name>\|delete <name>\|list>` | `radiantpvp.admin` | Safe zones by coordinates |
 | `/pvp arena <create\|addspawn\|clearspawns\|delete\|tp\|list> [name]` | `radiantpvp.admin` | Duel arenas |
 | `/pvp reload`, `/pvp version` | `radiantpvp.admin` | Reload all YAML files / show info |
+| `/pvp admin` | `radiantpvp.admin` | Admin GUI: KOTH, Supply Drop, safe zones, arenas, clans, reload |
 
 `radiantpvp.combat.bypass` means the player is never tagged and never penalised.
 
@@ -56,11 +58,41 @@ It uses no resource pack or textures: everything is code, built from MiniMessage
 | `/clan leave` | member/officer | Leaves the clan (a leader alone in the clan disbands it) |
 | `/clan disband` | leader | Opens a confirmation screen and deletes the clan |
 | `/clan info [clan]`, `/clan top [elo\|wins\|kills]` | anyone | Clan info / ranking in chat |
-| `/clan ff` | officer+ | Toggles friendly fire |
+| `/clan ff` | per flag | Toggles friendly fire (same as `/clan flags friendly-fire`) |
 | `/clan chat [message]`, `/c [message]` | member | Clan chat; with no text it toggles chat mode (everything you type goes to the clan) |
+| `/clan join <clan>` | no clan | Joins directly if the clan has `open-join`; otherwise sends a join request |
+| `/clan requests` | officer+ | Join requests menu (left click accepts, right click denies) |
+| `/clan flags [flag]` | per flag | Flags GUI, or toggles one flag |
+| `/clan ally\|unally <clan>` | officer+ | Asks for / accepts an alliance (mutual) or breaks it |
+| `/clan enemy\|unenemy <clan>` | officer+ | Declares / withdraws a rivalry (one-sided) |
+| `/clan relations` | member | Alliances and enemies menu |
+| `/clan sethome`, `/clan home` | officer+ / member* | Sets / goes to the clan home (warmup; *with the `members-clan-home` flag) |
+| `/clan chest` | member* | Shared chest (*officers only with `officers-only-chest`) |
+| `/clan deposit\|withdraw <amount>`, `/clan bank` | member / officer+ | Clan bank (Vault, or points without Vault) |
+| `/clan upgrades`, `/clan upgrade <slots\|chest\|level>` | officer+ | Buys upgrades with the bank |
+| `/clan setbanner`, `/clan getbanner` | officer+ / member | Saves the banner in your hand / gives you a copy |
+
+### Clan administration (`radiantpvp.admin`)
+`/clan admin` opens the GUI. Sub-commands, which work on offline members too:
+`list` · `info <clan>` · `gui <clan>` · `disband <clan>` · `setleader <clan> <player>` · `kick <clan> <player>` ·
+`addmember <clan> <player>` · `bank <clan> [set|add|take <amount>]` · `slots|chest|level <clan> <level>` ·
+`chest <clan>` (opens it) · `flags <clan> [flag] [on|off]`.
 
 ## Clan GUIs
-- **Main menu** (`/clan`). Without a clan it offers *Create a clan* (suggests the command in chat), *Invitations* (with a counter) and *Top clans*. With a clan it shows a banner summary (leader, members, average ELO, kills, deaths, duel wins and your rank), plus *Members*, a *Friendly fire* toggle, *Top clans* and *Leave/Disband*, which always asks for confirmation.
+- **Main menu** (`/clan`). Without a clan it offers *Create a clan*, *Invitations*, *Top clans* and *Join a clan*. With a clan:
+  - A summary drawn on **your clan's banner**: level, leader, members, average ELO, kills/deaths/KDR, duels, war, allies, bank and your rank.
+  - Buttons for *Members*, *Flags*, *Alliances and enemies*, *Chest*, *Home* (left click goes there, right click sets it here) and *Bank and upgrades*.
+  - *Join requests* (officers only) and *Top clans*.
+  - *Leave/Disband*, which always asks for confirmation.
+- **Flags:** one icon per flag, with its state, a description and the rank needed to change it (`flags.<key>.min-role`): `friendly-fire`, `ally-fire`, `open-join`, `member-join-quit-alerts`, `officers-only-chest` and `members-clan-home`.
+- **Alliances and enemies:**
+  - The allies row: click to break an alliance (asks for confirmation).
+  - The enemies row: click to make peace.
+  - Incoming alliance proposals: left click accepts.
+  - *Declare relation* opens a list of every clan: left click asks for an alliance, right click declares it an enemy.
+- **Bank and upgrades:** quick-amount buttons (left click deposits, right click withdraws) and three upgrades paid from the bank: member slots (+4 per level, up to 28), chest rows (1 → 6, i.e. 9 → 54 slots) and clan level.
+- **Join requests:** heads of the players who asked to join; left click accepts, right click denies.
+- **Chest:** a live shared inventory (several members can use it at once). It is saved when closed, on every flush and on shutdown, and its size follows the upgrade.
 - **Members:** one head per member with rank, ELO and online status. You can only manage someone of lower rank than you. In their menu you can *Promote*, *Demote*, *Kick* (with confirmation) and *Hand over leadership* (with confirmation).
 - **Invitations:** each invitation shows the clan, who invited you, its size and the time left. **Left click accepts, right click denies.**
 - **Top clans:** up to 28 clans; the hopper cycles the order between ELO → Wins → Kills.
@@ -68,18 +100,34 @@ It uses no resource pack or textures: everything is code, built from MiniMessage
 
 All titles, materials, names and lore are in `clans.yml → gui`.
 
+## Admin GUIs
+- **`/pvp admin`:**
+  - Event status (active ones and time until the next).
+  - Start a random KOTH or stop it, and a list of **hills** (left click starts that hill, right click deletes it with confirmation).
+  - Start a **Supply Drop** at a configured spot or *right here*, or stop it.
+  - **Safe zones** and **Arenas** (left click teleports, right click deletes with confirmation), **Clans**, and **Reload YAML**.
+- **`/clan admin`:** every clan, paginated. In a clan's menu, left click a member to make them leader and right click to kick (both confirmed, offline members included); you can also change any flag, open the clan chest, see the bank and disband the clan (confirmed).
+- Every admin action checks `radiantpvp.admin` again when you click.
+
 ### Integration
-- **Friendly fire:** with it off, members of the same clan can't hurt each other with melee, projectiles, crystals/TNT or harmful potions. In a **duel** it is ignored, so two clanmates can still duel each other.
+- **Friendly/ally fire:** with `friendly-fire` off, members of the same clan can't hurt each other. Between **allies**, damage is blocked unless *both* clans turn `ally-fire` on. This covers melee, projectiles, crystals/TNT and harmful potions. In a **duel** it is ignored.
+- **War:** killing a member of a clan that is your enemy (or that declared you its enemy) gives your clan `war.clan-points-per-kill` and you `war.player-points-per-kill` points.
+- **Home:** `home.warmup` seconds; it is cancelled if you move, take damage or enter combat, and can't be used during a duel.
 - **Clan stats:** kills/deaths between different clans and duel wins (once per clan per duel). The clan's ELO is the average of its members' ELO.
+- **1.1.0 → 1.2.0 migration:** on startup, the `radiantpvp_clans` table gets the new columns (`ALTER TABLE ... ADD COLUMN`) without touching your data, and each clan keeps its friendly fire as the new flag. Old `data/clans.yml` files are read the same way.
 - `/pvp stats [player]` shows the player's clan, and `/pvp top clans [elo|wins|kills]` shows the clan ranking.
 - Clans are stored in the same database (`stats.db`, tables `radiantpvp_clans` and `radiantpvp_clan_members`) or in `data/clans.yml` with YAML. Writes are asynchronous on the stats thread.
 
 ## PlaceholderAPI
 `%radiantpvp_kills%`, `deaths`, `kd`, `streak`, `best_streak`, `duel_wins`, `duel_losses`, `elo`, `points`,
 `bounty`, `bounty_raw`, `combat`, `combat_time`, `in_duel`, `combo`, `hud`,
-`clan`, `clan_tag`, `clan_role`, `clan_members`, `clan_elo`, `clan_kills`, `clan_wins`, `clan_ff` (empty if the player has no clan).
+`clan`, `clan_tag`, `clan_role`, `clan_members`, `clan_max_members`, `clan_elo`, `clan_kills`, `clan_deaths`, `clan_kdr`,
+`clan_wins`, `clan_rank`, `clan_level`, `clan_bank`, `clan_bank_raw`, `clan_chest_slots`, `clan_allies`, `clan_enemies`,
+`clan_ally_list`, `clan_enemy_list`, `clan_war_kills`, `clan_war_points`, `clan_has_home`, `clan_ff`, `clan_flag_<flag>`
+(e.g. `%radiantpvp_clan_flag_open-join%`). All of them are empty if the player has no clan.
 
 ## Changes
+- **1.2.0:** admin panels (`/pvp admin`, `/clan admin`), clan flags, alliances/rivalries with war points, clan home with a warmup, persistent shared chest, bank and upgrades (slots, chest, level), join requests, banner, new placeholders, safe SQLite/YAML migration, and missing YAML keys are added on update.
 - **1.1.0:** clan system with GUIs (`clans.yml`), clan friendly fire in combat, clan in `/pvp stats`, `/pvp top clans`, clan placeholders.
 - **1.0.0:** first version.
 
@@ -92,7 +140,7 @@ All titles, materials, names and lore are in `clans.yml → gui`.
 - **Stats:** a single dedicated thread does all SQLite/YAML access. Data loads before join and saves every `save-interval` and on quit.
 
 ## Versioning and updates
-- Current version: `1.1.0` (`pom.xml` → `plugin.yml`). The version is stored in `plugins/RadiantPvP/.last-version`, and when it changes the console prints `previous version -> new version`, or a first-install notice.
+- Current version: `1.2.0` (`pom.xml` → `plugin.yml`). The version is stored in `plugins/RadiantPvP/.last-version`, and when it changes the console prints `previous version -> new version`, or a first-install notice.
 - `update-checker` in `config.yml` checks asynchronously against **GitHub** (`TTVPrivalo21/RadiantPvP`) or **Spigot**. With `spigot-resource-id: 0`, it looks the resource up by name on the `spigot-author-url` page. Network errors and 404s are ignored silently. With `notify-admins-on-join: true`, admins get a clickable notice when they join.
 
 ## Build

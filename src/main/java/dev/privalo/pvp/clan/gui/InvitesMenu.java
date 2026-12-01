@@ -46,7 +46,7 @@ public final class InvitesMenu extends Menu {
                 continue;
             }
             String[] kv = {"clan", clan.name(), "tag", clan.tag(), "player", invite.inviter(),
-                    "members", String.valueOf(clan.size()), "max", String.valueOf(clans.maxMembers()),
+                    "members", String.valueOf(clan.size()), "max", String.valueOf(clans.maxMembers(clan)),
                     "time", Text.time((invite.expiresAt() - now + 999) / 1000)};
             set(slots[i], items().button("invite", kv), click -> {
                 if (click == ClickType.RIGHT || click == ClickType.SHIFT_RIGHT) {

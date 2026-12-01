@@ -20,7 +20,7 @@ import java.util.Locale;
 public final class PvpCommand implements TabExecutor {
 
     private static final List<String> USER = List.of("help", "hud", "stats", "top");
-    private static final List<String> ADMIN = List.of("koth", "drop", "safezone", "arena", "reload", "version");
+    private static final List<String> ADMIN = List.of("admin", "koth", "drop", "safezone", "arena", "reload", "version");
     private static final int TOP_SIZE = 10;
 
     private final RadiantPvP plugin;
@@ -41,6 +41,12 @@ public final class PvpCommand implements TabExecutor {
             return true;
         }
         switch (sub) {
+            case "admin" -> {
+                Player player = player(sender);
+                if (player != null) {
+                    new dev.privalo.pvp.clan.gui.admin.PvpAdminMenu(plugin, player).open();
+                }
+            }
             case "hud" -> hud(sender);
             case "stats" -> stats(sender, args);
             case "top" -> top(sender, args);

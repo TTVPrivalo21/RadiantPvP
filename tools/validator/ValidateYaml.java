@@ -24,7 +24,7 @@ public final class ValidateYaml {
     private static final List<String> errors = new ArrayList<>();
     private static final List<String> warnings = new ArrayList<>();
     private static final MiniMessage MM = MiniMessage.miniMessage();
-    private static final Set<String> CODE_ONLY_LITERALS = Set.of("best-streak", "duel-wins", "duel-losses", "friendly-fire");
+    private static final Set<String> CODE_ONLY_LITERALS = Set.of("best-streak", "duel-wins", "duel-losses", "friendly-fire", "war-kills", "war-points", "slots-level", "chest-level");
 
     public static void main(String[] args) throws Exception {
         File dir = new File(args[0]);
@@ -242,10 +242,81 @@ public final class ValidateYaml {
         finish();
     }
 
-    private static final List<String> GUI_TITLES = List.of("main", "main-no-clan", "members", "member", "invites", "top", "confirm");
-    private static final List<String> GUI_ITEMS = List.of("summary", "members", "friendly-fire-on", "friendly-fire-off", "top",
-            "invites", "create", "leave", "disband", "back", "close", "member", "promote", "demote", "kick", "make-leader",
-            "invite", "no-invites", "top-entry", "top-sort", "top-empty", "confirm", "cancel");
+    private static final List<String> GUI_TITLES = List.of("main", "main-no-clan", "members", "member", "invites", "top",
+            "confirm", "chest", "flags", "relations", "picker", "requests", "upgrades", "pvp-admin", "admin-hills",
+            "admin-safezones", "admin-arenas", "admin-clans", "admin-clan");
+    private static final List<String> GUI_ITEMS = List.of("summary", "members", "flags", "relations", "chest", "home",
+            "upgrades", "requests", "top", "invites", "create", "join-info", "leave", "disband", "back", "close", "previous",
+            "next", "member", "promote", "demote", "kick", "make-leader", "invite", "no-invites", "top-entry", "top-sort",
+            "top-empty", "confirm", "cancel", "flag-on", "flag-off", "ally", "enemy", "ally-request", "declare",
+            "relations-empty", "picker-entry", "request", "no-requests", "bank", "bank-amount", "upgrade-slots",
+            "upgrade-chest", "upgrade-level", "upgrade-maxed", "admin-status", "admin-koth-start", "admin-koth-stop",
+            "admin-hills", "admin-drop-start", "admin-drop-here", "admin-drop-stop", "admin-safezones", "admin-arenas",
+            "admin-clans", "admin-reload", "admin-hill", "admin-safezone", "admin-arena", "admin-empty", "admin-clan-entry",
+            "admin-member", "admin-chest", "admin-bank");
+    private static final List<String> FLAGS = List.of("friendly-fire", "ally-fire", "open-join", "member-join-quit-alerts",
+            "officers-only-chest", "members-clan-home");
+    private static final Set<String> ROLES = Set.of("LEADER", "OFFICER", "MEMBER");
+
+    /** 1.2.0 sections: flags, relations, war, home, bank and upgrades. */
+    private static void validateClanFeatures(YamlConfiguration clans, String file) {
+        for (String flag : FLAGS) {
+            String base = "flags." + flag;
+            if (!clans.isConfigurationSection(base)) {
+                errors.add(file + ": falta " + base);
+                continue;
+            }
+            if (!clans.isBoolean(base + ".default")) {
+                errors.add(file + ": " + base + ".default debe ser true/false");
+            }
+            if (!ROLES.contains(clans.getString(base + ".min-role", ""))) {
+                errors.add(file + ": " + base + ".min-role debe ser LEADER, OFFICER o MEMBER");
+            }
+            for (String key : List.of("material", "material-off")) {
+                if (Material.matchMaterial(clans.getString(base + "." + key, "")) == null) {
+                    errors.add(file + ": " + base + "." + key + " no es un material válido");
+                }
+            }
+            if (clans.getString(base + ".name") == null) {
+                errors.add(file + ": falta " + base + ".name");
+            }
+        }
+        for (String path : List.of("relations.min-role", "home.set-role", "bank.withdraw-role", "upgrades.min-role")) {
+            if (!ROLES.contains(clans.getString(path, ""))) {
+                errors.add(file + ": " + path + " debe ser LEADER, OFFICER o MEMBER");
+            }
+        }
+        duration(clans, file, "relations.request-expire", "home.warmup");
+        if (clans.getInt("relations.max-allies", -1) < 0) {
+            errors.add(file + ": relations.max-allies debe ser >= 0");
+        }
+        for (String path : List.of("war.clan-points-per-kill", "war.player-points-per-kill")) {
+            if (!clans.isInt(path) && !clans.isDouble(path)) {
+                errors.add(file + ": " + path + " debe ser un número");
+            }
+        }
+        if (clans.getDoubleList("bank.quick-amounts").isEmpty()) {
+            errors.add(file + ": bank.quick-amounts está vacío");
+        }
+        for (String upgrade : List.of("slots", "chest", "level")) {
+            List<Double> costs = clans.getDoubleList("upgrades." + upgrade + ".costs");
+            if (costs.isEmpty()) {
+                errors.add(file + ": upgrades." + upgrade + ".costs está vacío");
+            }
+            for (double cost : costs) {
+                if (cost < 0) {
+                    errors.add(file + ": upgrades." + upgrade + ".costs tiene un coste negativo");
+                }
+            }
+        }
+        int baseRows = clans.getInt("upgrades.chest.base-rows", -1);
+        if (baseRows < 1 || baseRows > 6) {
+            errors.add(file + ": upgrades.chest.base-rows debe estar entre 1 y 6");
+        }
+        if (clans.getInt("upgrades.slots.per-level", 0) < 1) {
+            errors.add(file + ": upgrades.slots.per-level debe ser >= 1");
+        }
+    }
 
     private static void validateClans(YamlConfiguration clans) {
         String file = "clans.yml";
@@ -266,6 +337,7 @@ public final class ValidateYaml {
             errors.add(file + ": allowed-pattern no es una expresión regular válida");
         }
         duration(clans, file, "invite-cooldown", "invite-expire");
+        validateClanFeatures(clans, file);
         if (!clans.isBoolean("friendly-fire-default")) {
             errors.add(file + ": friendly-fire-default debe ser true/false");
         }

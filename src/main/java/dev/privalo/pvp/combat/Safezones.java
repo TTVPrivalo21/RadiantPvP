@@ -148,6 +148,18 @@ public final class Safezones {
         return true;
     }
 
+    /** Safe spot on the surface at the centre of a coordinate zone, or null (unknown zone / world not loaded). */
+    public Location teleportTarget(String name) {
+        Zone zone = zones.get(name.toLowerCase(Locale.ROOT));
+        org.bukkit.World world = zone == null ? null : org.bukkit.Bukkit.getWorld(zone.world());
+        if (world == null) {
+            return null;
+        }
+        int x = (int) Math.floor((zone.minX() + zone.maxX() + 1) / 2.0);
+        int z = (int) Math.floor((zone.minZ() + zone.maxZ() + 1) / 2.0);
+        return world.getHighestBlockAt(x, z).getLocation().add(0.5, 1, 0.5);
+    }
+
     public void forget(UUID player) {
         selections.remove(player);
     }

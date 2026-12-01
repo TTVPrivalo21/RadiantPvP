@@ -7,18 +7,47 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.logging.Logger;
 
-/** Clans in stats.db, sharing the stats connection and thread. */
+/**
+ * Clans in stats.db, sharing the stats connection and thread. Columns added after 1.1.0 are created with
+ * ALTER TABLE ... ADD COLUMN when missing, so existing databases are migrated in place without losing data.
+ */
 public final class SqliteClanStorage implements ClanStorage {
 
-    private final Connection connection;
+    /** Columns added in 1.2.0: name → definition (with a default so old rows stay valid). */
+    private static final Map<String, String> MIGRATIONS = new LinkedHashMap<>();
 
-    public SqliteClanStorage(Connection connection) {
+    static {
+        MIGRATIONS.put("flags", "TEXT NOT NULL DEFAULT ''");
+        MIGRATIONS.put("war_kills", "INTEGER NOT NULL DEFAULT 0");
+        MIGRATIONS.put("war_points", "INTEGER NOT NULL DEFAULT 0");
+        MIGRATIONS.put("bank", "REAL NOT NULL DEFAULT 0");
+        MIGRATIONS.put("level", "INTEGER NOT NULL DEFAULT 1");
+        MIGRATIONS.put("slots_level", "INTEGER NOT NULL DEFAULT 0");
+        MIGRATIONS.put("chest_level", "INTEGER NOT NULL DEFAULT 0");
+        MIGRATIONS.put("home", "TEXT NOT NULL DEFAULT ''");
+        MIGRATIONS.put("banner", "TEXT NOT NULL DEFAULT ''");
+        MIGRATIONS.put("chest", "TEXT NOT NULL DEFAULT ''");
+        MIGRATIONS.put("allies", "TEXT NOT NULL DEFAULT ''");
+        MIGRATIONS.put("enemies", "TEXT NOT NULL DEFAULT ''");
+    }
+
+    private static final String COLUMNS = "id, name, tag, created, friendly_fire, kills, deaths, duel_wins, flags, war_kills, "
+            + "war_points, bank, level, slots_level, chest_level, home, banner, chest, allies, enemies";
+
+    private final Connection connection;
+    private final Logger logger;
+
+    public SqliteClanStorage(Connection connection, Logger logger) {
         this.connection = connection;
+        this.logger = logger;
     }
 
     @Override
@@ -30,6 +59,29 @@ public final class SqliteClanStorage implements ClanStorage {
             statement.execute("CREATE TABLE IF NOT EXISTS radiantpvp_clan_members (uuid TEXT PRIMARY KEY, clan_id TEXT NOT NULL, "
                     + "name TEXT NOT NULL, role TEXT NOT NULL, elo INTEGER NOT NULL DEFAULT 1000, joined INTEGER NOT NULL)");
             statement.execute("CREATE INDEX IF NOT EXISTS radiantpvp_clan_members_clan ON radiantpvp_clan_members (clan_id)");
+        }
+        migrate();
+    }
+
+    private void migrate() throws SQLException {
+        Set<String> existing = new HashSet<>();
+        try (Statement statement = connection.createStatement();
+             ResultSet rs = statement.executeQuery("PRAGMA table_info(radiantpvp_clans)")) {
+            while (rs.next()) {
+                existing.add(rs.getString("name").toLowerCase());
+            }
+        }
+        List<String> added = new ArrayList<>();
+        try (Statement statement = connection.createStatement()) {
+            for (Map.Entry<String, String> column : MIGRATIONS.entrySet()) {
+                if (!existing.contains(column.getKey())) {
+                    statement.execute("ALTER TABLE radiantpvp_clans ADD COLUMN " + column.getKey() + " " + column.getValue());
+                    added.add(column.getKey());
+                }
+            }
+        }
+        if (!added.isEmpty()) {
+            logger.info("Clanes: tabla migrada a 1.2.0 (+" + added.size() + " columnas: " + String.join(", ", added) + ").");
         }
     }
 
@@ -44,17 +96,24 @@ public final class SqliteClanStorage implements ClanStorage {
                         rs.getInt("elo"), rs.getLong("joined")));
             }
         }
-        Map<String, Clan.Snapshot> clans = new LinkedHashMap<>();
+        List<Clan.Snapshot> clans = new ArrayList<>();
         try (Statement statement = connection.createStatement();
-             ResultSet rs = statement.executeQuery("SELECT id, name, tag, created, friendly_fire, kills, deaths, duel_wins FROM radiantpvp_clans")) {
+             ResultSet rs = statement.executeQuery("SELECT " + COLUMNS + " FROM radiantpvp_clans")) {
             while (rs.next()) {
                 String id = rs.getString("id");
-                clans.put(id, new Clan.Snapshot(UUID.fromString(id), rs.getString("name"), rs.getString("tag"), rs.getLong("created"),
-                        rs.getInt("friendly_fire") != 0, rs.getInt("kills"), rs.getInt("deaths"), rs.getInt("duel_wins"),
-                        members.getOrDefault(id, List.of())));
+                String flags = rs.getString("flags");
+                if (flags == null || flags.isBlank()) {
+                    // 1.1.0 row: only friendly fire existed
+                    flags = ClanFlag.FRIENDLY_FIRE.key() + "=" + (rs.getInt("friendly_fire") != 0 ? "1" : "0");
+                }
+                clans.add(new Clan.Snapshot(UUID.fromString(id), rs.getString("name"), rs.getString("tag"), rs.getLong("created"),
+                        flags, rs.getInt("kills"), rs.getInt("deaths"), rs.getInt("duel_wins"), rs.getInt("war_kills"),
+                        rs.getInt("war_points"), rs.getDouble("bank"), rs.getInt("level"), rs.getInt("slots_level"),
+                        rs.getInt("chest_level"), rs.getString("home"), rs.getString("banner"), rs.getString("chest"),
+                        rs.getString("allies"), rs.getString("enemies"), members.getOrDefault(id, List.of())));
             }
         }
-        return new ArrayList<>(clans.values());
+        return clans;
     }
 
     @Override
@@ -64,22 +123,38 @@ public final class SqliteClanStorage implements ClanStorage {
         }
         boolean auto = connection.getAutoCommit();
         connection.setAutoCommit(false);
-        try (PreparedStatement upsert = connection.prepareStatement("INSERT INTO radiantpvp_clans "
-                + "(id, name, tag, created, friendly_fire, kills, deaths, duel_wins) VALUES (?,?,?,?,?,?,?,?) "
-                + "ON CONFLICT(id) DO UPDATE SET name=excluded.name, tag=excluded.tag, friendly_fire=excluded.friendly_fire, "
-                + "kills=excluded.kills, deaths=excluded.deaths, duel_wins=excluded.duel_wins");
+        try (PreparedStatement upsert = connection.prepareStatement("INSERT INTO radiantpvp_clans (" + COLUMNS + ") "
+                + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name, "
+                + "tag=excluded.tag, friendly_fire=excluded.friendly_fire, kills=excluded.kills, deaths=excluded.deaths, "
+                + "duel_wins=excluded.duel_wins, flags=excluded.flags, war_kills=excluded.war_kills, "
+                + "war_points=excluded.war_points, bank=excluded.bank, level=excluded.level, slots_level=excluded.slots_level, "
+                + "chest_level=excluded.chest_level, home=excluded.home, banner=excluded.banner, chest=excluded.chest, "
+                + "allies=excluded.allies, enemies=excluded.enemies");
              PreparedStatement clear = connection.prepareStatement("DELETE FROM radiantpvp_clan_members WHERE clan_id = ?");
              PreparedStatement member = connection.prepareStatement("INSERT OR REPLACE INTO radiantpvp_clan_members "
                      + "(uuid, clan_id, name, role, elo, joined) VALUES (?,?,?,?,?,?)")) {
             for (Clan.Snapshot clan : clans) {
-                upsert.setString(1, clan.id().toString());
-                upsert.setString(2, clan.name());
-                upsert.setString(3, clan.tag());
-                upsert.setLong(4, clan.created());
-                upsert.setInt(5, clan.friendlyFire() ? 1 : 0);
-                upsert.setInt(6, clan.kills());
-                upsert.setInt(7, clan.deaths());
-                upsert.setInt(8, clan.duelWins());
+                int i = 1;
+                upsert.setString(i++, clan.id().toString());
+                upsert.setString(i++, clan.name());
+                upsert.setString(i++, clan.tag());
+                upsert.setLong(i++, clan.created());
+                upsert.setInt(i++, Clan.decodeFlags(clan.flags()).getOrDefault(ClanFlag.FRIENDLY_FIRE, false) ? 1 : 0);
+                upsert.setInt(i++, clan.kills());
+                upsert.setInt(i++, clan.deaths());
+                upsert.setInt(i++, clan.duelWins());
+                upsert.setString(i++, clan.flags());
+                upsert.setInt(i++, clan.warKills());
+                upsert.setInt(i++, clan.warPoints());
+                upsert.setDouble(i++, clan.bank());
+                upsert.setInt(i++, clan.level());
+                upsert.setInt(i++, clan.slotsLevel());
+                upsert.setInt(i++, clan.chestLevel());
+                upsert.setString(i++, clan.home());
+                upsert.setString(i++, clan.banner());
+                upsert.setString(i++, clan.chest());
+                upsert.setString(i++, clan.allies());
+                upsert.setString(i, clan.enemies());
                 upsert.executeUpdate();
                 clear.setString(1, clan.id().toString());
                 clear.executeUpdate();

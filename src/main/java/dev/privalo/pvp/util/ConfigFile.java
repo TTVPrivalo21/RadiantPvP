@@ -35,15 +35,54 @@ public final class ConfigFile {
             plugin.getLogger().severe(name + " no es un YAML válido (" + ex.getMessage() + "); se usan los valores por defecto.");
             loaded = new YamlConfiguration();
         }
+        YamlConfiguration defaults = null;
         try (InputStream in = plugin.getResource(name)) {
             if (in != null) {
-                loaded.setDefaults(YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8)));
+                defaults = YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
+                loaded.setDefaults(defaults);
             }
         } catch (IOException ex) {
             plugin.getLogger().warning("No se pudieron leer los valores por defecto de " + name + ": " + ex.getMessage());
         }
         config = loaded;
+        if (defaults != null) {
+            addMissingKeys(defaults);
+        }
     }
+
+    /**
+     * After an update the file on disk lacks the new keys, and Bukkit returns empty sections for them;
+     * so missing keys are copied from the jar copy (existing values and comments are kept).
+     */
+    private void addMissingKeys(YamlConfiguration defaults) {
+        int missing = 0;
+        for (String key : defaults.getKeys(true)) {
+            if (defaults.isConfigurationSection(key) || config.isSet(key) || userContent(key)) {
+                continue;
+            }
+            config.set(key, defaults.get(key));
+            missing++;
+        }
+        if (missing == 0) {
+            return;
+        }
+        save();
+        plugin.getLogger().info(name + ": " + missing + " clave(s) nueva(s) añadida(s) desde la versión actual.");
+    }
+
+    /** Content the user manages (kits, tiers, arenas, hills, zones): an entry they deleted must not come back. */
+    private boolean userContent(String key) {
+        for (String prefix : USER_CONTENT) {
+            // get(path, null) ignores the jar defaults: only the user's own section counts
+            if (key.startsWith(prefix) && config.get(prefix.substring(0, prefix.length() - 1), null)
+                    instanceof org.bukkit.configuration.ConfigurationSection) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static final String[] USER_CONTENT = {"kits.", "tiers.", "arenas.", "koth.hills.", "safezones.zones."};
 
     public YamlConfiguration get() {
         return config;

@@ -5,8 +5,8 @@
 # (stats.db en SQLite, o data/clans.yml si se usa YAML).
 
 enabled: true
-# Miembros máximos por clan (líder incluido). Máximo 28 (una página de GUI).
-max-members: 10
+# Plazas base por clan (líder incluido). Con la mejora "slots" se amplían; nunca más de 28 (una página de GUI).
+max-members: 8
 name:
   min-length: 3
   max-length: 16
@@ -17,9 +17,9 @@ tag:
 allowed-pattern: "[A-Za-z0-9_]+"
 # Tiempo antes de poder reinvitar al mismo jugador.
 invite-cooldown: 30s
-# Tiempo que una invitación sigue activa.
+# Tiempo que una invitación o solicitud de ingreso sigue activa.
 invite-expire: 5m
-# Fuego amigo al crear un clan (los oficiales pueden cambiarlo luego).
+# Fuego amigo al crear un clan (compatibilidad con 1.1.0; flags.friendly-fire.default tiene prioridad).
 friendly-fire-default: false
 # Formato del chat de clan (/c <mensaje>). %tag% %role% %player% %message%
 chat-format: "<#EF4444>[%tag%]</#EF4444> <#FCA5A5>%role%</#FCA5A5> <#F87171>%player%</#F87171><dark_gray>:</dark_gray> <white>%message%</white>"
@@ -29,18 +29,114 @@ roles:
   OFFICER: "Oficial"
   MEMBER: "Miembro"
 
+# ── Flags del clan (/clan flags) ──
+# default: valor al crear el clan · min-role: rango mínimo para cambiarlo (LEADER u OFFICER)
+# material / material-off: icono activado / desactivado · name y description: textos de la GUI
+flags:
+  friendly-fire:
+    default: false
+    min-role: OFFICER
+    material: IRON_SWORD
+    material-off: WOODEN_SWORD
+    name: "Fuego amigo"
+    description: "Los miembros del clan pueden dañarse entre sí."
+  ally-fire:
+    default: false
+    min-role: OFFICER
+    material: GOLDEN_SWORD
+    material-off: SHIELD
+    name: "Fuego aliado"
+    description: "Se puede dañar a los clanes aliados (ambos deben activarlo)."
+  open-join:
+    default: false
+    min-role: LEADER
+    material: OAK_DOOR
+    material-off: IRON_DOOR
+    name: "Ingreso abierto"
+    description: "/clan join entra directo; si está apagado crea una solicitud."
+  member-join-quit-alerts:
+    default: true
+    min-role: OFFICER
+    material: BELL
+    material-off: NOTE_BLOCK
+    name: "Avisos de conexión"
+    description: "Avisa al clan cuando un miembro entra o sale."
+  officers-only-chest:
+    default: false
+    min-role: LEADER
+    material: ENDER_CHEST
+    material-off: CHEST
+    name: "Cofre solo oficiales"
+    description: "Solo oficiales y líder pueden abrir el cofre del clan."
+  members-clan-home:
+    default: true
+    min-role: OFFICER
+    material: RED_BED
+    material-off: WHITE_BED
+    name: "Home para miembros"
+    description: "Los miembros (no solo oficiales) pueden usar /clan home."
+
+# ── Alianzas y rivalidades ──
+relations:
+  # Rango mínimo para pedir/romper alianzas y declarar/retirar enemigos.
+  min-role: OFFICER
+  max-allies: 3
+  # Tiempo que una petición de alianza sigue activa.
+  request-expire: 5m
+
+# ── Guerra: matar a miembros de un clan enemigo ──
+war:
+  # Puntos de guerra para el clan del asesino.
+  clan-points-per-kill: 10
+  # Puntos personales (stats) para el asesino.
+  player-points-per-kill: 5
+
+# ── Home del clan ──
+home:
+  warmup: 5s
+  # Rango para /clan sethome.
+  set-role: OFFICER
+  cancel-on-move: true
+  cancel-on-damage: true
+
+# ── Banco (Vault o puntos internos) ──
+bank:
+  # Rango mínimo para retirar dinero.
+  withdraw-role: OFFICER
+  # Botones rápidos del menú de banco (clic izq. depositar, der. retirar).
+  quick-amounts: [100, 1000, 10000]
+
+# ── Mejoras (se pagan con el banco del clan) ──
+upgrades:
+  min-role: OFFICER
+  slots:
+    name: "Plazas de miembros"
+    # Plazas añadidas por nivel.
+    per-level: 4
+    costs: [1000, 2500, 5000, 10000, 20000]
+  chest:
+    name: "Filas del cofre"
+    # Filas iniciales (1 = 9 slots, 2 = 18). Cada nivel añade una fila hasta 6 (54 slots).
+    base-rows: 1
+    costs: [500, 1500, 3000, 6000, 12000]
+  level:
+    name: "Nivel del clan"
+    costs: [2000, 5000, 10000, 20000, 40000, 80000, 150000, 250000, 400000]
+
 messages:
   prefix: "<#EF4444><bold>Clan</bold></#EF4444> <dark_gray>»</dark_gray> "
   disabled: "<#FCA5A5>El sistema de clanes está desactivado."
   usage: |-
     <#EF4444><bold>Clanes</bold></#EF4444> <dark_gray>·</dark_gray> <#FCA5A5>/clan abre el menú</#FCA5A5>
-    <#F87171>/clan create <nombre> <tag></#F87171> <gray>· invite · accept · deny · kick · leave</gray>
-    <#F87171>/clan promote|demote|leader <jugador></#F87171> <gray>· info [clan] · top · ff · disband</gray>
-    <#F87171>/c <mensaje></#F87171> <gray>chat de clan · /c sin texto alterna el modo chat</gray>
+    <#F87171>/clan create <nombre> <tag></#F87171> <gray>· invite · accept · deny · join <clan> · requests · kick · leave</gray>
+    <#F87171>/clan promote|demote|leader <jugador></#F87171> <gray>· info [clan] · top · flags · ff · disband</gray>
+    <#F87171>/clan ally|unally|enemy|unenemy <clan></#F87171> <gray>· relations</gray>
+    <#F87171>/clan sethome · home · chest · deposit|withdraw <cantidad> · bank · upgrades · upgrade <slots|chest|level></#F87171>
+    <#F87171>/clan setbanner · getbanner</#F87171> <gray>· /c <mensaje> chat de clan</gray>
   no-clan: "<#FCA5A5>No perteneces a ningún clan."
   already-in-clan: "<#FCA5A5>Ya perteneces a un clan."
   target-in-clan: "<#EF4444>%player%</#EF4444> <#FCA5A5>ya pertenece a un clan.</#FCA5A5>"
-  not-member: "<#EF4444>%player%</#EF4444> <#FCA5A5>no es miembro de tu clan.</#FCA5A5>"
+  not-member: "<#EF4444>%player%</#EF4444> <#FCA5A5>no es miembro de ese clan.</#FCA5A5>"
   unknown-clan: "<#FCA5A5>No existe el clan <#EF4444>%clan%</#EF4444>.</#FCA5A5>"
   no-rank: "<#FCA5A5>Tu rango no permite hacer eso."
   invalid-name: "<#FCA5A5>Nombre inválido: entre <#EF4444>%min%</#EF4444> y <#EF4444>%max%</#EF4444> caracteres (letras, números, _).</#FCA5A5>"
@@ -48,7 +144,9 @@ messages:
   name-taken: "<#FCA5A5>Ya existe un clan con ese nombre o tag."
   created: "<#F87171>Clan <#EF4444><bold>%clan%</bold></#EF4444> <dark_gray>[%tag%]</dark_gray> creado. Invita con <#EF4444>/clan invite <jugador></#EF4444>."
   created-broadcast: "<#EF4444>%player%</#EF4444> <#FCA5A5>fundó el clan <#EF4444>%clan%</#EF4444> <dark_gray>[%tag%]</dark_gray>.</#FCA5A5>"
-  clan-full: "<#FCA5A5>El clan está lleno (<#EF4444>%max%</#EF4444> miembros).</#FCA5A5>"
+  create-hint: "<#F87171>Crea tu clan con <click:suggest_command:'/clan create '><hover:show_text:'<#FCA5A5>Clic para escribirlo'><#EF4444><u>/clan create <nombre> <tag></u></#EF4444></hover></click>."
+  join-hint: "<#F87171>Pide entrar en un clan con <click:suggest_command:'/clan join '><hover:show_text:'<#FCA5A5>Clic para escribirlo'><#EF4444><u>/clan join <clan></u></#EF4444></hover></click> <gray>(mira /clan top)</gray>."
+  clan-full: "<#FCA5A5>El clan está lleno (<#EF4444>%max%</#EF4444> plazas). Amplíalo con la mejora de plazas.</#FCA5A5>"
   invite-self: "<#FCA5A5>No puedes invitarte a ti mismo."
   invite-cooldown: "<#FCA5A5>Espera <#EF4444>%time%</#EF4444> para volver a invitar a ese jugador.</#FCA5A5>"
   invite-sent: "<#F87171>Invitación enviada a <#EF4444>%player%</#EF4444>."
@@ -58,6 +156,13 @@ messages:
   invite-denied: "<#F87171>Rechazaste la invitación de <#EF4444>%clan%</#EF4444>."
   invite-denied-notify: "<#EF4444>%player%</#EF4444> <#FCA5A5>rechazó la invitación al clan.</#FCA5A5>"
   joined: "<#EF4444>%player%</#EF4444> <#FCA5A5>se unió al clan.</#FCA5A5>"
+  join-requested: "<#F87171>Solicitud enviada a <#EF4444>%clan%</#EF4444>. Un oficial debe aceptarla."
+  join-already-requested: "<#FCA5A5>Ya tienes una solicitud pendiente en <#EF4444>%clan%</#EF4444>.</#FCA5A5>"
+  join-request-received: "<#EF4444><bold>⚑ SOLICITUD</bold></#EF4444> <#EF4444>%player%</#EF4444> <#FCA5A5>quiere unirse al clan.</#FCA5A5> <click:run_command:'/clan requests'><hover:show_text:'<#F87171>Abrir solicitudes'><#EF4444><bold>[VER]</bold></#EF4444></hover></click>"
+  requests-pending: "<#F87171>Hay <#EF4444>%count%</#EF4444> solicitud(es) de ingreso pendientes. <click:run_command:'/clan requests'><#EF4444><u>/clan requests</u></#EF4444></click>"
+  no-request: "<#FCA5A5>Esa solicitud ya no existe."
+  request-denied: "<#F87171>Rechazaste la solicitud de <#EF4444>%player%</#EF4444>."
+  request-denied-notify: "<#FCA5A5>Tu solicitud a <#EF4444>%clan%</#EF4444> fue rechazada.</#FCA5A5>"
   left: "<#EF4444>%player%</#EF4444> <#FCA5A5>abandonó el clan.</#FCA5A5>"
   left-self: "<#F87171>Abandonaste <#EF4444>%clan%</#EF4444>."
   leader-cannot-leave: "<#FCA5A5>Eres el líder: transfiere el liderazgo (<#EF4444>/clan leader</#EF4444>) o disuelve el clan.</#FCA5A5>"
@@ -69,31 +174,110 @@ messages:
   cannot-demote: "<#FCA5A5>Ese jugador no se puede degradar más."
   new-leader: "<#EF4444>%player%</#EF4444> <#FCA5A5>es el nuevo líder del clan.</#FCA5A5>"
   disbanded: "<#FCA5A5>El clan <#EF4444>%clan%</#EF4444> fue disuelto.</#FCA5A5>"
-  ff-on: "<#EF4444>%player%</#EF4444> <#FCA5A5>activó el fuego amigo.</#FCA5A5>"
-  ff-off: "<#EF4444>%player%</#EF4444> <#FCA5A5>desactivó el fuego amigo.</#FCA5A5>"
-  friendly-fire-blocked: "<#FCA5A5>No puedes dañar a un miembro de tu clan."
+  member-online-alert: "<#F87171>➜ <#EF4444>%player%</#EF4444> <#FCA5A5>se conectó.</#FCA5A5>"
+  member-offline-alert: "<#F87171>← <#EF4444>%player%</#EF4444> <#FCA5A5>se desconectó.</#FCA5A5>"
+  # Flags
+  flag-changed: "<#EF4444>%player%</#EF4444> <#FCA5A5>cambió <#EF4444>%flag%</#EF4444> a <#EF4444>%state%</#EF4444>.</#FCA5A5>"
+  flag-unknown: "<#FCA5A5>Flag desconocida. Disponibles: <#EF4444>%flags%</#EF4444>.</#FCA5A5>"
+  friendly-fire-blocked: "<#FCA5A5>No puedes dañar a un miembro de tu clan o de un clan aliado."
+  # Relaciones
+  relation-self: "<#FCA5A5>No puedes hacer eso con tu propio clan."
+  relation-ally: "aliado"
+  relation-enemy: "enemigo"
+  relation-neutral: "neutral"
+  ally-requested: "<#EF4444>%player%</#EF4444> <#FCA5A5>pidió una alianza a <#EF4444>%clan%</#EF4444>.</#FCA5A5>"
+  ally-request-received: "<#EF4444><bold>⚑ ALIANZA</bold></#EF4444> <#FCA5A5><#EF4444>%clan%</#EF4444> propone una alianza.</#FCA5A5> <click:run_command:'/clan ally %clan%'><hover:show_text:'<#F87171>Aceptar la alianza'><#EF4444><bold>[ACEPTAR]</bold></#EF4444></hover></click> <dark_gray>(%time%)</dark_gray>"
+  ally-formed: "<#EF4444><bold>⚑</bold></#EF4444> <#FCA5A5>Ahora sois aliados de <#EF4444>%clan%</#EF4444>.</#FCA5A5>"
+  ally-already: "<#FCA5A5>Ya sois aliados de <#EF4444>%clan%</#EF4444>.</#FCA5A5>"
+  ally-max: "<#FCA5A5>Se alcanzó el máximo de <#EF4444>%max%</#EF4444> alianzas.</#FCA5A5>"
+  ally-not: "<#FCA5A5>No sois aliados de <#EF4444>%clan%</#EF4444>.</#FCA5A5>"
+  ally-removed: "<#FCA5A5>La alianza con <#EF4444>%clan%</#EF4444> se ha roto.</#FCA5A5>"
+  enemy-declared: "<#EF4444>%player%</#EF4444> <#FCA5A5>declaró a <#EF4444>%clan%</#EF4444> enemigo. ¡Cada baja suma puntos de guerra!</#FCA5A5>"
+  enemy-declared-notify: "<#EF4444><bold>⚔ GUERRA</bold></#EF4444> <#FCA5A5>El clan <#EF4444>%clan%</#EF4444> os declaró enemigos.</#FCA5A5>"
+  enemy-already: "<#FCA5A5><#EF4444>%clan%</#EF4444> ya es vuestro enemigo.</#FCA5A5>"
+  enemy-not: "<#FCA5A5><#EF4444>%clan%</#EF4444> no es vuestro enemigo.</#FCA5A5>"
+  enemy-removed: "<#F87171>Habéis hecho las paces con <#EF4444>%clan%</#EF4444>."
+  enemy-removed-notify: "<#F87171>El clan <#EF4444>%clan%</#EF4444> retiró su declaración de guerra."
+  war-kill: "<#EF4444>⚔ +%points%</#EF4444> <#FCA5A5>puntos de guerra contra <#EF4444>%clan%</#EF4444> (+%player_points% pts para ti).</#FCA5A5>"
+  # Home
+  home-set: "<#EF4444>%player%</#EF4444> <#FCA5A5>fijó el home del clan en <#EF4444>%location%</#EF4444>.</#FCA5A5>"
+  home-not-set: "<#FCA5A5>El clan no tiene home. Un oficial puede fijarlo con <#EF4444>/clan sethome</#EF4444>.</#FCA5A5>"
+  home-no-access: "<#FCA5A5>Solo los oficiales pueden usar el home del clan (flag Home para miembros)."
+  home-world-missing: "<#FCA5A5>El mundo del home del clan no está cargado."
+  home-in-combat: "<#FCA5A5>No puedes ir al home en combate o en duelo."
+  home-warmup: "<#F87171>Teletransporte al home en <#EF4444>%time%</#EF4444>. No te muevas.</#F87171>"
+  home-countdown: "<#EF4444>⌂ Home</#EF4444> <dark_gray>·</dark_gray> <#FCA5A5>%time%</#FCA5A5>"
+  home-teleported: "<#F87171>Bienvenido al home del clan."
+  home-cancelled-move: "<#FCA5A5>Teletransporte cancelado: te moviste."
+  home-cancelled-damage: "<#FCA5A5>Teletransporte cancelado: recibiste daño."
+  home-cancelled-combat: "<#FCA5A5>Teletransporte cancelado: entraste en combate."
+  # Cofre
+  chest-no-access: "<#FCA5A5>Solo los oficiales pueden abrir el cofre del clan."
+  # Banco
+  invalid-amount: "<#FCA5A5>Cantidad inválida. Uso: <#EF4444>/clan deposit|withdraw <cantidad></#EF4444>.</#FCA5A5>"
+  bank-balance: "<#F87171>Banco del clan: <#EF4444>%bank%</#EF4444>."
+  bank-no-money: "<#FCA5A5>No tienes <#EF4444>%amount%</#EF4444>.</#FCA5A5>"
+  bank-no-funds: "<#FCA5A5>El banco del clan solo tiene <#EF4444>%bank%</#EF4444>.</#FCA5A5>"
+  bank-deposit: "<#EF4444>%player%</#EF4444> <#FCA5A5>depositó <#EF4444>%amount%</#EF4444> · banco <#EF4444>%bank%</#EF4444>.</#FCA5A5>"
+  bank-withdraw: "<#EF4444>%player%</#EF4444> <#FCA5A5>retiró <#EF4444>%amount%</#EF4444> · banco <#EF4444>%bank%</#EF4444>.</#FCA5A5>"
+  # Mejoras
+  upgrade-done: "<#EF4444><bold>▲</bold></#EF4444> <#EF4444>%player%</#EF4444> <#FCA5A5>mejoró <#EF4444>%upgrade%</#EF4444> a nivel <#EF4444>%level%</#EF4444> (%cost%).</#FCA5A5>"
+  upgrade-maxed: "<#FCA5A5><#EF4444>%upgrade%</#EF4444> ya está al máximo.</#FCA5A5>"
+  upgrade-no-funds: "<#FCA5A5><#EF4444>%upgrade%</#EF4444> cuesta <#EF4444>%cost%</#EF4444> y el banco tiene <#EF4444>%bank%</#EF4444>.</#FCA5A5>"
+  upgrade-unknown: "<#FCA5A5>Mejora desconocida. Usa <#EF4444>slots</#EF4444>, <#EF4444>chest</#EF4444> o <#EF4444>level</#EF4444>.</#FCA5A5>"
+  unit-members: "miembros"
+  unit-slots: "slots"
+  unit-level: "Nivel"
+  # Estandarte
+  banner-set: "<#EF4444>%player%</#EF4444> <#FCA5A5>cambió el estandarte del clan.</#FCA5A5>"
+  banner-not-holding: "<#FCA5A5>Sujeta un estandarte en la mano principal."
+  banner-none: "<#FCA5A5>El clan no tiene estandarte. Usa <#EF4444>/clan setbanner</#EF4444>.</#FCA5A5>"
+  banner-given: "<#F87171>Recibiste una copia del estandarte del clan."
+  # Chat
   chat-on: "<#F87171>Chat de clan <#EF4444><bold>activado</bold></#EF4444>: lo que escribas irá a tu clan."
   chat-off: "<#F87171>Chat de clan <gray>desactivado</gray>."
   info: |-
-    <#EF4444><bold>%clan%</bold></#EF4444> <dark_gray>[%tag%]</dark_gray> <dark_gray>·</dark_gray> <#FCA5A5>%members%/%max% miembros</#FCA5A5>
-    <#F87171>Líder</#F87171> <white>%leader%</white>  <#F87171>ELO medio</#F87171> <white>%elo%</white>
-    <#F87171>Kills</#F87171> <white>%kills%</white>  <#F87171>Muertes</#F87171> <white>%deaths%</white>  <#F87171>Duelos ganados</#F87171> <white>%wins%</white>
-    <#F87171>Fuego amigo</#F87171> <white>%ff%</white>
+    <#EF4444><bold>%clan%</bold></#EF4444> <dark_gray>[%tag%]</dark_gray> <dark_gray>·</dark_gray> <#FCA5A5>nivel %level% · %members%/%max% miembros</#FCA5A5>
+    <#F87171>Líder</#F87171> <white>%leader%</white>  <#F87171>ELO medio</#F87171> <white>%elo%</white>  <#F87171>Banco</#F87171> <white>%bank%</white>
+    <#F87171>Kills</#F87171> <white>%kills%</white>  <#F87171>Muertes</#F87171> <white>%deaths%</white>  <#F87171>KDR</#F87171> <white>%kdr%</white>  <#F87171>Duelos ganados</#F87171> <white>%wins%</white>
+    <#F87171>Guerra</#F87171> <white>%war_kills%</white> <gray>bajas</gray> <white>%war_points%</white> <gray>puntos</gray>  <#F87171>Fuego amigo</#F87171> <white>%ff%</white>
+    <#F87171>Aliados</#F87171> <white>%ally_list%</white>  <#F87171>Enemigos</#F87171> <white>%enemy_list%</white>
     <#F87171>Miembros</#F87171> <gray>%list%</gray>
   top-header: "<#EF4444><bold>Top clanes · %sort%</bold></#EF4444>"
   top-line: "<#F87171>#%rank%</#F87171> <white>%clan%</white> <dark_gray>[%tag%]</dark_gray> <dark_gray>—</dark_gray> <#FCA5A5>%value%</#FCA5A5>"
   top-empty: "<gray>Todavía no hay clanes."
   stats-clan: "<#F87171>Clan</#F87171> <white>%clan%</white> <dark_gray>[%tag%]</dark_gray> <gray>· %role%</gray>"
   stats-no-clan: "<#F87171>Clan</#F87171> <gray>ninguno</gray>"
-  create-hint: "<#F87171>Crea tu clan con <click:suggest_command:'/clan create '><hover:show_text:'<#FCA5A5>Clic para escribirlo'><#EF4444><u>/clan create <nombre> <tag></u></#EF4444></hover></click>."
   member-online: "conectado"
   member-offline: "desconectado"
+  # Confirmaciones
   action-disband: "Disolver el clan"
   action-leave: "Abandonar el clan"
   action-kick: "Expulsar a %player%"
   action-leader: "Ceder el liderazgo a %player%"
+  action-unally: "Romper la alianza con %clan%"
+  action-delete: "Eliminar %name%"
+  action-admin-disband: "Disolver %clan%"
   word-yes: "sí"
   word-no: "no"
+  # Administración (/clan admin)
+  admin-usage: |-
+    <#EF4444><bold>/clan admin</bold></#EF4444> <gray>(sin argumentos abre la GUI)</gray>
+    <#F87171>list · info <clan> · gui <clan> · disband <clan></#F87171>
+    <#F87171>setleader|kick <clan> <jugador> · addmember <clan> <jugador></#F87171>
+    <#F87171>bank <clan> [set|add|take <cantidad>] · slots|chest|level <clan> <nivel></#F87171>
+    <#F87171>chest <clan></#F87171> <gray>(abrir)</gray> <#F87171>· flags <clan> [flag] [on|off]</#F87171>
+  admin-list-header: "<#EF4444><bold>Clanes del servidor</bold></#EF4444> <dark_gray>·</dark_gray> <#FCA5A5>%count%</#FCA5A5>"
+  admin-list-line: "<#F87171>%clan%</#F87171> <dark_gray>[%tag%]</dark_gray> <gray>· %members% miembros · líder %leader% · banco %bank% · nivel %level%</gray>"
+  admin-disbanded: "<#F87171>Clan <#EF4444>%clan%</#EF4444> disuelto."
+  admin-leader-set: "<#EF4444>%player%</#EF4444> <#F87171>es ahora líder de <#EF4444>%clan%</#EF4444>.</#F87171>"
+  admin-kicked: "<#EF4444>%player%</#EF4444> <#F87171>expulsado de <#EF4444>%clan%</#EF4444>.</#F87171>"
+  admin-added: "<#EF4444>%player%</#EF4444> <#F87171>añadido a <#EF4444>%clan%</#EF4444>.</#F87171>"
+  admin-player-unknown: "<#FCA5A5>El jugador <#EF4444>%player%</#EF4444> nunca ha entrado al servidor.</#FCA5A5>"
+  admin-bank-set: "<#F87171>Banco de <#EF4444>%clan%</#EF4444>: <#EF4444>%bank%</#EF4444>."
+  admin-upgrade-set: "<#F87171><#EF4444>%upgrade%</#EF4444> de <#EF4444>%clan%</#EF4444>: nivel <#EF4444>%level%</#EF4444>.</#F87171>"
+  admin-chest-too-small: "<#FCA5A5>El cofre de <#EF4444>%clan%</#EF4444> tiene ítems en las filas que se quitarían; vacíalas primero.</#FCA5A5>"
+  admin-flag-set: "<#F87171><#EF4444>%flag%</#EF4444> de <#EF4444>%clan%</#EF4444>: <#EF4444>%state%</#EF4444>.</#F87171>"
 
 gui:
   # Panel de relleno de los bordes.
@@ -106,37 +290,79 @@ gui:
     invites: "<#EF4444><bold>Invitaciones</bold></#EF4444>"
     top: "<#EF4444><bold>Top clanes</bold></#EF4444> <dark_gray>· %sort%</dark_gray>"
     confirm: "<#EF4444><bold>¿%action%?</bold></#EF4444>"
+    chest: "<#EF4444><bold>Cofre</bold></#EF4444> <dark_gray>· %clan% · %slots% slots</dark_gray>"
+    flags: "<#EF4444><bold>Flags</bold></#EF4444> <dark_gray>· %clan%</dark_gray>"
+    relations: "<#EF4444><bold>Alianzas y enemigos</bold></#EF4444> <dark_gray>· %clan%</dark_gray>"
+    picker: "<#EF4444><bold>Declarar relación</bold></#EF4444>"
+    requests: "<#EF4444><bold>Solicitudes de ingreso</bold></#EF4444>"
+    upgrades: "<#EF4444><bold>Banco y mejoras</bold></#EF4444>"
+    pvp-admin: "<#EF4444><bold>⚙ RadiantPvP · Admin</bold></#EF4444>"
+    admin-hills: "<#EF4444><bold>Colinas KOTH</bold></#EF4444>"
+    admin-safezones: "<#EF4444><bold>Zonas seguras</bold></#EF4444>"
+    admin-arenas: "<#EF4444><bold>Arenas de duelo</bold></#EF4444>"
+    admin-clans: "<#EF4444><bold>Clanes</bold></#EF4444> <dark_gray>· %count%</dark_gray>"
+    admin-clan: "<#EF4444><bold>Admin · %clan%</bold></#EF4444> <dark_gray>[%tag%]</dark_gray>"
   # Cada botón: material, name y lore (MiniMessage, admite %placeholders%).
   items:
     summary:
       material: RED_BANNER
-      name: "<#EF4444><bold>%clan%</bold></#EF4444> <dark_gray>[%tag%]</dark_gray>"
+      name: "<#EF4444><bold>%clan%</bold></#EF4444> <dark_gray>[%tag%]</dark_gray> <#FCA5A5>· Nivel %level%"
       lore:
         - "<#F87171>Líder: <white>%leader%"
         - "<#F87171>Miembros: <white>%members%/%max%"
         - "<#F87171>ELO medio: <white>%elo%"
-        - "<#F87171>Kills: <white>%kills%</white> · Muertes: <white>%deaths%"
+        - "<#F87171>Kills: <white>%kills%</white> · Muertes: <white>%deaths%</white> · KDR: <white>%kdr%"
         - "<#F87171>Duelos ganados: <white>%wins%"
+        - "<#F87171>Guerra: <white>%war_kills%</white> bajas · <white>%war_points%</white> pts"
+        - "<#F87171>Aliados: <white>%allies%</white> · Enemigos: <white>%enemies%"
+        - "<#F87171>Banco: <white>%bank%"
         - "<#F87171>Tu rango: <white>%role%"
     members:
       material: PLAYER_HEAD
-      name: "<#EF4444><bold>Miembros</bold>"
+      name: "<#EF4444><bold>Miembros"
       lore:
         - "<#FCA5A5>%members%/%max% miembros"
         - "<gray>Clic para gestionar (promover,"
         - "<gray>degradar, expulsar)."
-    friendly-fire-on:
-      material: BLAZE_POWDER
-      name: "<#EF4444><bold>Fuego amigo: ACTIVADO"
+    flags:
+      material: COMPARATOR
+      name: "<#EF4444><bold>Flags del clan"
       lore:
-        - "<#FCA5A5>Los miembros pueden dañarse."
-        - "<gray>Clic para desactivar (oficial+)."
-    friendly-fire-off:
-      material: SHIELD
-      name: "<#F87171><bold>Fuego amigo: DESACTIVADO"
+        - "<#FCA5A5>Fuego amigo/aliado, ingreso abierto,"
+        - "<#FCA5A5>avisos, cofre y home."
+        - "<gray>Clic para configurar."
+    relations:
+      material: WHITE_BANNER
+      name: "<#EF4444><bold>Alianzas y enemigos"
       lore:
-        - "<#FCA5A5>Los miembros no pueden dañarse."
-        - "<gray>Clic para activar (oficial+)."
+        - "<#F87171>Aliados: <white>%allies%</white> · Enemigos: <white>%enemies%"
+        - "<gray>Clic para gestionar."
+    chest:
+      material: ENDER_CHEST
+      name: "<#EF4444><bold>Cofre del clan"
+      lore:
+        - "<#FCA5A5>%chest_slots% slots compartidos."
+        - "<gray>Clic para abrir."
+    home:
+      material: RED_BED
+      name: "<#EF4444><bold>Home del clan"
+      lore:
+        - "<#F87171>Fijado: <white>%home%"
+        - "<gray>Clic izquierdo: ir (con espera)."
+        - "<gray>Clic derecho: fijar aquí (oficial+)."
+    upgrades:
+      material: GOLD_INGOT
+      name: "<#EF4444><bold>Banco y mejoras"
+      lore:
+        - "<#F87171>Banco: <white>%bank%"
+        - "<#F87171>Nivel: <white>%level%"
+        - "<gray>Clic para abrir."
+    requests:
+      material: WRITABLE_BOOK
+      name: "<#EF4444><bold>Solicitudes de ingreso"
+      lore:
+        - "<#FCA5A5>%count% pendiente(s)."
+        - "<gray>Clic para revisarlas."
     top:
       material: GOLDEN_HELMET
       name: "<#EF4444><bold>Top de clanes"
@@ -155,6 +381,13 @@ gui:
         - "<gray>Escribe en el chat:"
         - "<#FCA5A5>/clan create <nombre> <tag>"
         - "<gray>Clic para que te lo sugiera."
+    join-info:
+      material: OAK_DOOR
+      name: "<#EF4444><bold>Unirse a un clan"
+      lore:
+        - "<#FCA5A5>/clan join <clan>"
+        - "<gray>Entra directo si el clan tiene el"
+        - "<gray>ingreso abierto; si no, envía solicitud."
     leave:
       material: OAK_DOOR
       name: "<#F87171><bold>Abandonar el clan"
@@ -164,7 +397,7 @@ gui:
       material: TNT
       name: "<#EF4444><bold>Disolver el clan"
       lore:
-        - "<#FCA5A5>Elimina el clan para siempre."
+        - "<#FCA5A5>Elimina el clan, su banco y su cofre."
         - "<gray>Pide confirmación."
     back:
       material: ARROW
@@ -172,6 +405,16 @@ gui:
     close:
       material: BARRIER
       name: "<#F87171>Cerrar"
+    previous:
+      material: SPECTRAL_ARROW
+      name: "<#F87171>← Página anterior"
+      lore:
+        - "<gray>Página %page%/%pages%"
+    next:
+      material: SPECTRAL_ARROW
+      name: "<#F87171>Página siguiente →"
+      lore:
+        - "<gray>Página %page%/%pages%"
     member:
       material: PLAYER_HEAD
       name: "<#EF4444>%player%"
@@ -238,3 +481,216 @@ gui:
     cancel:
       material: GRAY_CONCRETE
       name: "<gray><bold>Cancelar"
+    # Flags (el material y el nombre de cada flag están en flags.<clave>)
+    flag-on:
+      material: LIME_DYE
+      name: "<#EF4444><bold>%flag%</bold></#EF4444> <dark_gray>·</dark_gray> <#F87171>ACTIVADO"
+      lore:
+        - "<gray>%description%"
+        - ""
+        - "<#FCA5A5>Rango necesario: <white>%role%"
+        - "<gray>Clic para desactivar."
+    flag-off:
+      material: GRAY_DYE
+      name: "<gray><bold>%flag%</bold> <dark_gray>·</dark_gray> <gray>DESACTIVADO"
+      lore:
+        - "<gray>%description%"
+        - ""
+        - "<#FCA5A5>Rango necesario: <white>%role%"
+        - "<gray>Clic para activar."
+    # Relaciones
+    ally:
+      material: LIME_BANNER
+      name: "<#F87171><bold>Aliado: %clan%</bold></#F87171> <dark_gray>[%tag%]</dark_gray>"
+      lore:
+        - "<#FCA5A5>%members% miembros · ELO %elo%"
+        - "<gray>Clic para romper la alianza."
+    enemy:
+      material: BLACK_BANNER
+      name: "<#EF4444><bold>Enemigo: %clan%</bold></#EF4444> <dark_gray>[%tag%]</dark_gray>"
+      lore:
+        - "<#FCA5A5>%members% miembros · ELO %elo%"
+        - "<gray>Clic para hacer las paces."
+    ally-request:
+      material: PAPER
+      name: "<#EF4444><bold>Alianza propuesta: %clan%"
+      lore:
+        - "<#FCA5A5>%members% miembros · ELO %elo%"
+        - "<#EF4444>Clic izquierdo: aceptar"
+        - "<gray>Clic derecho: ignorar"
+    declare:
+      material: WRITABLE_BOOK
+      name: "<#EF4444><bold>Declarar relación"
+      lore:
+        - "<gray>Elige un clan: alianza o enemigo."
+    relations-empty:
+      material: GRAY_DYE
+      name: "<gray>Sin aliados ni enemigos"
+    picker-entry:
+      material: RED_BANNER
+      name: "<#EF4444>%clan%</#EF4444> <dark_gray>[%tag%] · %relation%</dark_gray>"
+      lore:
+        - "<#FCA5A5>%members% miembros · ELO %elo%"
+        - "<#F87171>Clic izquierdo: pedir alianza"
+        - "<#EF4444>Clic derecho: declarar enemigo"
+    # Solicitudes
+    request:
+      material: PLAYER_HEAD
+      name: "<#EF4444>%player%"
+      lore:
+        - "<#F87171>Expira en: <white>%time%"
+        - "<#EF4444>Clic izquierdo: aceptar"
+        - "<gray>Clic derecho: rechazar"
+    no-requests:
+      material: GRAY_DYE
+      name: "<gray>No hay solicitudes pendientes"
+    # Banco y mejoras
+    bank:
+      material: GOLD_BLOCK
+      name: "<#EF4444><bold>Banco: %bank%"
+      lore:
+        - "<#FCA5A5>Nivel %level% · %members%/%max% miembros · %chest_slots% slots"
+        - "<gray>/clan deposit|withdraw <cantidad>"
+    bank-amount:
+      material: GOLD_NUGGET
+      name: "<#F87171><bold>%amount%"
+      lore:
+        - "<#EF4444>Clic izquierdo: depositar"
+        - "<gray>Clic derecho: retirar (oficial+)"
+    upgrade-slots:
+      material: PLAYER_HEAD
+      name: "<#EF4444><bold>%upgrade%</bold> <#FCA5A5>· nivel %level%/%max%"
+      lore:
+        - "<#F87171>Ahora: <white>%effect%"
+        - "<#F87171>Siguiente nivel: <white>%cost%"
+        - "<gray>Banco: %bank% · clic para mejorar."
+    upgrade-chest:
+      material: CHEST
+      name: "<#EF4444><bold>%upgrade%</bold> <#FCA5A5>· nivel %level%/%max%"
+      lore:
+        - "<#F87171>Ahora: <white>%effect%"
+        - "<#F87171>Siguiente nivel: <white>%cost%"
+        - "<gray>Banco: %bank% · clic para mejorar."
+    upgrade-level:
+      material: NETHER_STAR
+      name: "<#EF4444><bold>%upgrade%</bold> <#FCA5A5>· nivel %level%/%max%"
+      lore:
+        - "<#F87171>Ahora: <white>%effect%"
+        - "<#F87171>Siguiente nivel: <white>%cost%"
+        - "<gray>Banco: %bank% · clic para mejorar."
+    upgrade-maxed:
+      material: BEDROCK
+      name: "<#F87171><bold>%upgrade%</bold> <dark_gray>·</dark_gray> <#FCA5A5>MÁXIMO"
+      lore:
+        - "<#F87171>Ahora: <white>%effect%"
+    # Panel de administración (/pvp admin, /clan admin)
+    admin-status:
+      material: REDSTONE_TORCH
+      name: "<#EF4444><bold>Estado"
+      lore:
+        - "<#F87171>KOTH activo: <white>%koth%</white> · próximo: <white>%next_koth%"
+        - "<#F87171>Supply Drop activo: <white>%drop%</white> · próximo: <white>%next_drop%"
+    admin-koth-start:
+      material: GOLDEN_HELMET
+      name: "<#EF4444><bold>Iniciar KOTH (aleatorio)"
+      lore:
+        - "<#F87171>Activo: <white>%active%"
+    admin-koth-stop:
+      material: RED_CONCRETE
+      name: "<#EF4444><bold>Detener KOTH"
+      lore:
+        - "<#F87171>Activo: <white>%active%"
+    admin-hills:
+      material: MAP
+      name: "<#EF4444><bold>Colinas KOTH"
+      lore:
+        - "<#FCA5A5>%count% colina(s)."
+        - "<gray>Iniciar una concreta o eliminarla."
+    admin-drop-start:
+      material: CHEST_MINECART
+      name: "<#EF4444><bold>Lanzar Supply Drop"
+      lore:
+        - "<#F87171>Activo: <white>%active%"
+        - "<gray>Ubicación configurada o aleatoria."
+    admin-drop-here:
+      material: TARGET
+      name: "<#EF4444><bold>Supply Drop aquí"
+      lore:
+        - "<gray>Cae en tu posición actual."
+    admin-drop-stop:
+      material: RED_CONCRETE
+      name: "<#EF4444><bold>Detener Supply Drop"
+      lore:
+        - "<#F87171>Activo: <white>%active%"
+    admin-safezones:
+      material: SHIELD
+      name: "<#EF4444><bold>Zonas seguras"
+      lore:
+        - "<#FCA5A5>%count% zona(s)."
+        - "<gray>Teletransportarse o eliminar."
+    admin-arenas:
+      material: IRON_SWORD
+      name: "<#EF4444><bold>Arenas de duelo"
+      lore:
+        - "<#FCA5A5>%count% arena(s)."
+        - "<gray>Teletransportarse o eliminar."
+    admin-clans:
+      material: RED_BANNER
+      name: "<#EF4444><bold>Clanes"
+      lore:
+        - "<#FCA5A5>%count% clan(es)."
+        - "<gray>Inspeccionar y administrar."
+    admin-reload:
+      material: REPEATER
+      name: "<#EF4444><bold>Recargar YAML"
+      lore:
+        - "<gray>config, combat, streaks, duels, events, clans."
+    admin-hill:
+      material: GOLDEN_HELMET
+      name: "<#EF4444><bold>%name%"
+      lore:
+        - "<#F87171>Activa: <white>%active%"
+        - "<#EF4444>Clic izquierdo: iniciar"
+        - "<gray>Clic derecho: eliminar"
+    admin-safezone:
+      material: SHIELD
+      name: "<#EF4444><bold>%name%"
+      lore:
+        - "<#EF4444>Clic izquierdo: teletransportarse"
+        - "<gray>Clic derecho: eliminar"
+    admin-arena:
+      material: IRON_SWORD
+      name: "<#EF4444><bold>%name%"
+      lore:
+        - "<#EF4444>Clic izquierdo: teletransportarse"
+        - "<gray>Clic derecho: eliminar"
+    admin-empty:
+      material: GRAY_DYE
+      name: "<gray>No hay nada que mostrar"
+    admin-clan-entry:
+      material: RED_BANNER
+      name: "<#EF4444><bold>%clan%</bold></#EF4444> <dark_gray>[%tag%]</dark_gray>"
+      lore:
+        - "<#F87171>Líder: <white>%leader%"
+        - "<#F87171>Miembros: <white>%members%/%max%"
+        - "<#F87171>Nivel: <white>%level%</white> · Banco: <white>%bank%"
+        - "<gray>Clic para administrar."
+    admin-member:
+      material: PLAYER_HEAD
+      name: "<#EF4444>%player%"
+      lore:
+        - "<#F87171>Rango: <white>%role%"
+        - "<#F87171>ELO: <white>%elo%</white> · <white>%status%"
+        - "<#EF4444>Clic izquierdo: hacer líder"
+        - "<gray>Clic derecho: expulsar"
+    admin-chest:
+      material: ENDER_CHEST
+      name: "<#EF4444><bold>Abrir cofre del clan"
+      lore:
+        - "<#FCA5A5>%chest_slots% slots."
+    admin-bank:
+      material: GOLD_BLOCK
+      name: "<#EF4444><bold>Banco: %bank%"
+      lore:
+        - "<gray>/clan admin bank %clan% set|add|take <cantidad>"
+        - "<gray>/clan admin slots|chest|level %clan% <nivel>"

@@ -10,8 +10,11 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.IntConsumer;
 
 /**
  * Base of every clan GUI. The menu itself is the {@link InventoryHolder}, so clicks can be recognised
@@ -88,6 +91,30 @@ public abstract class Menu implements InventoryHolder {
             }
         }
         return slots;
+    }
+
+    /**
+     * Places one page of entries in the inner slots of a 6-row menu, with previous/next arrows (slots 45 and 53)
+     * that call {@code openPage} with the new page number.
+     */
+    protected <T> void paged(List<T> entries, int page, Function<T, ItemStack> icon,
+                             Function<T, Consumer<ClickType>> action, IntConsumer openPage) {
+        int[] slots = innerSlots(6);
+        int pages = Math.max(1, (entries.size() + slots.length - 1) / slots.length);
+        int current = Math.max(0, Math.min(page, pages - 1));
+        int start = current * slots.length;
+        for (int i = 0; i < slots.length && start + i < entries.size(); i++) {
+            T entry = entries.get(start + i);
+            set(slots[i], icon.apply(entry), action.apply(entry));
+        }
+        String pageText = String.valueOf(current + 1);
+        String pagesText = String.valueOf(pages);
+        if (current > 0) {
+            set(45, items().button("previous", "page", pageText, "pages", pagesText), click -> openPage.accept(current - 1));
+        }
+        if (current < pages - 1) {
+            set(53, items().button("next", "page", pageText, "pages", pagesText), click -> openPage.accept(current + 1));
+        }
     }
 
     protected void close() {

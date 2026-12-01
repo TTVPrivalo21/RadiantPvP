@@ -6,11 +6,11 @@
 
     <groupId>dev.privalo</groupId>
     <artifactId>RadiantPvP</artifactId>
-    <version>1.1.0</version>
+    <version>1.2.0</version>
     <packaging>jar</packaging>
 
     <name>RadiantPvP</name>
-    <description>Modular competitive PvP core: smart CombatLog, killstreaks and bounties, clans with GUIs, quick duels, KOTH and supply drops, HUD and SQLite/YAML stats for Paper 1.21.x - 26.x</description>
+    <description>Modular competitive PvP core: smart CombatLog, killstreaks and bounties, clans with GUIs, alliances, banks and upgrades, admin panels, quick duels, KOTH and supply drops, HUD and SQLite/YAML stats for Paper 1.21.x - 26.x</description>
 
     <licenses>
         <license>
