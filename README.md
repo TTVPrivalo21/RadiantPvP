@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="radiantpvp.png" width="320" alt="Radiantpvp logo">
+</p>
+
 # RadiantPvP
 
 A modular, lightweight competitive PvP core for **Paper 1.21.x – 26.x** (Java 21).
