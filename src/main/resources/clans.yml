@@ -1,0 +1,240 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║                     RadiantPvP · clans.yml                     ║
+# ╚══════════════════════════════════════════════════════════════╝
+# Los clanes se guardan en la misma base de datos que las estadísticas
+# (stats.db en SQLite, o data/clans.yml si se usa YAML).
+
+enabled: true
+# Miembros máximos por clan (líder incluido). Máximo 28 (una página de GUI).
+max-members: 10
+name:
+  min-length: 3
+  max-length: 16
+tag:
+  min-length: 2
+  max-length: 5
+# Caracteres permitidos en nombre y tag.
+allowed-pattern: "[A-Za-z0-9_]+"
+# Tiempo antes de poder reinvitar al mismo jugador.
+invite-cooldown: 30s
+# Tiempo que una invitación sigue activa.
+invite-expire: 5m
+# Fuego amigo al crear un clan (los oficiales pueden cambiarlo luego).
+friendly-fire-default: false
+# Formato del chat de clan (/c <mensaje>). %tag% %role% %player% %message%
+chat-format: "<#EF4444>[%tag%]</#EF4444> <#FCA5A5>%role%</#FCA5A5> <#F87171>%player%</#F87171><dark_gray>:</dark_gray> <white>%message%</white>"
+
+roles:
+  LEADER: "Líder"
+  OFFICER: "Oficial"
+  MEMBER: "Miembro"
+
+messages:
+  prefix: "<#EF4444><bold>Clan</bold></#EF4444> <dark_gray>»</dark_gray> "
+  disabled: "<#FCA5A5>El sistema de clanes está desactivado."
+  usage: |-
+    <#EF4444><bold>Clanes</bold></#EF4444> <dark_gray>·</dark_gray> <#FCA5A5>/clan abre el menú</#FCA5A5>
+    <#F87171>/clan create <nombre> <tag></#F87171> <gray>· invite · accept · deny · kick · leave</gray>
+    <#F87171>/clan promote|demote|leader <jugador></#F87171> <gray>· info [clan] · top · ff · disband</gray>
+    <#F87171>/c <mensaje></#F87171> <gray>chat de clan · /c sin texto alterna el modo chat</gray>
+  no-clan: "<#FCA5A5>No perteneces a ningún clan."
+  already-in-clan: "<#FCA5A5>Ya perteneces a un clan."
+  target-in-clan: "<#EF4444>%player%</#EF4444> <#FCA5A5>ya pertenece a un clan.</#FCA5A5>"
+  not-member: "<#EF4444>%player%</#EF4444> <#FCA5A5>no es miembro de tu clan.</#FCA5A5>"
+  unknown-clan: "<#FCA5A5>No existe el clan <#EF4444>%clan%</#EF4444>.</#FCA5A5>"
+  no-rank: "<#FCA5A5>Tu rango no permite hacer eso."
+  invalid-name: "<#FCA5A5>Nombre inválido: entre <#EF4444>%min%</#EF4444> y <#EF4444>%max%</#EF4444> caracteres (letras, números, _).</#FCA5A5>"
+  invalid-tag: "<#FCA5A5>Tag inválido: entre <#EF4444>%min%</#EF4444> y <#EF4444>%max%</#EF4444> caracteres (letras, números, _).</#FCA5A5>"
+  name-taken: "<#FCA5A5>Ya existe un clan con ese nombre o tag."
+  created: "<#F87171>Clan <#EF4444><bold>%clan%</bold></#EF4444> <dark_gray>[%tag%]</dark_gray> creado. Invita con <#EF4444>/clan invite <jugador></#EF4444>."
+  created-broadcast: "<#EF4444>%player%</#EF4444> <#FCA5A5>fundó el clan <#EF4444>%clan%</#EF4444> <dark_gray>[%tag%]</dark_gray>.</#FCA5A5>"
+  clan-full: "<#FCA5A5>El clan está lleno (<#EF4444>%max%</#EF4444> miembros).</#FCA5A5>"
+  invite-self: "<#FCA5A5>No puedes invitarte a ti mismo."
+  invite-cooldown: "<#FCA5A5>Espera <#EF4444>%time%</#EF4444> para volver a invitar a ese jugador.</#FCA5A5>"
+  invite-sent: "<#F87171>Invitación enviada a <#EF4444>%player%</#EF4444>."
+  invite-received: "<#EF4444><bold>⚑ CLAN</bold></#EF4444> <#FCA5A5><#EF4444>%player%</#EF4444> te invita a <#EF4444>%clan%</#EF4444> <dark_gray>[%tag%]</dark_gray>.</#FCA5A5>\n<click:run_command:'/clan accept %clan%'><hover:show_text:'<#F87171>Unirte a %clan%'><#EF4444><bold>[ACEPTAR]</bold></#EF4444></hover></click> <click:run_command:'/clan deny %clan%'><hover:show_text:'<gray>Rechazar'><gray><bold>[RECHAZAR]</bold></gray></hover></click> <click:run_command:'/clan gui'><hover:show_text:'<#FCA5A5>Abrir el menú de invitaciones'><#FCA5A5>[MENÚ]</#FCA5A5></hover></click> <dark_gray>(%time%)</dark_gray>"
+  no-invite: "<#FCA5A5>No tienes invitaciones de ese clan."
+  no-invites: "<#FCA5A5>No tienes invitaciones pendientes."
+  invite-denied: "<#F87171>Rechazaste la invitación de <#EF4444>%clan%</#EF4444>."
+  invite-denied-notify: "<#EF4444>%player%</#EF4444> <#FCA5A5>rechazó la invitación al clan.</#FCA5A5>"
+  joined: "<#EF4444>%player%</#EF4444> <#FCA5A5>se unió al clan.</#FCA5A5>"
+  left: "<#EF4444>%player%</#EF4444> <#FCA5A5>abandonó el clan.</#FCA5A5>"
+  left-self: "<#F87171>Abandonaste <#EF4444>%clan%</#EF4444>."
+  leader-cannot-leave: "<#FCA5A5>Eres el líder: transfiere el liderazgo (<#EF4444>/clan leader</#EF4444>) o disuelve el clan.</#FCA5A5>"
+  kicked: "<#EF4444>%player%</#EF4444> <#FCA5A5>fue expulsado por</#FCA5A5> <#EF4444>%actor%</#EF4444><#FCA5A5>.</#FCA5A5>"
+  kicked-self: "<#FCA5A5>Fuiste expulsado de <#EF4444>%clan%</#EF4444>.</#FCA5A5>"
+  promoted: "<#EF4444>%player%</#EF4444> <#FCA5A5>ahora es <#EF4444>%role%</#EF4444>.</#FCA5A5>"
+  demoted: "<#EF4444>%player%</#EF4444> <#FCA5A5>ahora es <#EF4444>%role%</#EF4444>.</#FCA5A5>"
+  cannot-promote: "<#FCA5A5>Ese jugador ya tiene el rango máximo promocionable (usa <#EF4444>/clan leader</#EF4444>).</#FCA5A5>"
+  cannot-demote: "<#FCA5A5>Ese jugador no se puede degradar más."
+  new-leader: "<#EF4444>%player%</#EF4444> <#FCA5A5>es el nuevo líder del clan.</#FCA5A5>"
+  disbanded: "<#FCA5A5>El clan <#EF4444>%clan%</#EF4444> fue disuelto.</#FCA5A5>"
+  ff-on: "<#EF4444>%player%</#EF4444> <#FCA5A5>activó el fuego amigo.</#FCA5A5>"
+  ff-off: "<#EF4444>%player%</#EF4444> <#FCA5A5>desactivó el fuego amigo.</#FCA5A5>"
+  friendly-fire-blocked: "<#FCA5A5>No puedes dañar a un miembro de tu clan."
+  chat-on: "<#F87171>Chat de clan <#EF4444><bold>activado</bold></#EF4444>: lo que escribas irá a tu clan."
+  chat-off: "<#F87171>Chat de clan <gray>desactivado</gray>."
+  info: |-
+    <#EF4444><bold>%clan%</bold></#EF4444> <dark_gray>[%tag%]</dark_gray> <dark_gray>·</dark_gray> <#FCA5A5>%members%/%max% miembros</#FCA5A5>
+    <#F87171>Líder</#F87171> <white>%leader%</white>  <#F87171>ELO medio</#F87171> <white>%elo%</white>
+    <#F87171>Kills</#F87171> <white>%kills%</white>  <#F87171>Muertes</#F87171> <white>%deaths%</white>  <#F87171>Duelos ganados</#F87171> <white>%wins%</white>
+    <#F87171>Fuego amigo</#F87171> <white>%ff%</white>
+    <#F87171>Miembros</#F87171> <gray>%list%</gray>
+  top-header: "<#EF4444><bold>Top clanes · %sort%</bold></#EF4444>"
+  top-line: "<#F87171>#%rank%</#F87171> <white>%clan%</white> <dark_gray>[%tag%]</dark_gray> <dark_gray>—</dark_gray> <#FCA5A5>%value%</#FCA5A5>"
+  top-empty: "<gray>Todavía no hay clanes."
+  stats-clan: "<#F87171>Clan</#F87171> <white>%clan%</white> <dark_gray>[%tag%]</dark_gray> <gray>· %role%</gray>"
+  stats-no-clan: "<#F87171>Clan</#F87171> <gray>ninguno</gray>"
+  create-hint: "<#F87171>Crea tu clan con <click:suggest_command:'/clan create '><hover:show_text:'<#FCA5A5>Clic para escribirlo'><#EF4444><u>/clan create <nombre> <tag></u></#EF4444></hover></click>."
+  member-online: "conectado"
+  member-offline: "desconectado"
+  action-disband: "Disolver el clan"
+  action-leave: "Abandonar el clan"
+  action-kick: "Expulsar a %player%"
+  action-leader: "Ceder el liderazgo a %player%"
+  word-yes: "sí"
+  word-no: "no"
+
+gui:
+  # Panel de relleno de los bordes.
+  filler: RED_STAINED_GLASS_PANE
+  titles:
+    main: "<#EF4444><bold>⚑ %clan%</bold></#EF4444> <dark_gray>[%tag%]</dark_gray>"
+    main-no-clan: "<#EF4444><bold>⚑ Clanes</bold></#EF4444>"
+    members: "<#EF4444><bold>Miembros</bold></#EF4444> <dark_gray>· %clan%</dark_gray>"
+    member: "<#EF4444><bold>%player%</bold></#EF4444> <dark_gray>· %role%</dark_gray>"
+    invites: "<#EF4444><bold>Invitaciones</bold></#EF4444>"
+    top: "<#EF4444><bold>Top clanes</bold></#EF4444> <dark_gray>· %sort%</dark_gray>"
+    confirm: "<#EF4444><bold>¿%action%?</bold></#EF4444>"
+  # Cada botón: material, name y lore (MiniMessage, admite %placeholders%).
+  items:
+    summary:
+      material: RED_BANNER
+      name: "<#EF4444><bold>%clan%</bold></#EF4444> <dark_gray>[%tag%]</dark_gray>"
+      lore:
+        - "<#F87171>Líder: <white>%leader%"
+        - "<#F87171>Miembros: <white>%members%/%max%"
+        - "<#F87171>ELO medio: <white>%elo%"
+        - "<#F87171>Kills: <white>%kills%</white> · Muertes: <white>%deaths%"
+        - "<#F87171>Duelos ganados: <white>%wins%"
+        - "<#F87171>Tu rango: <white>%role%"
+    members:
+      material: PLAYER_HEAD
+      name: "<#EF4444><bold>Miembros</bold>"
+      lore:
+        - "<#FCA5A5>%members%/%max% miembros"
+        - "<gray>Clic para gestionar (promover,"
+        - "<gray>degradar, expulsar)."
+    friendly-fire-on:
+      material: BLAZE_POWDER
+      name: "<#EF4444><bold>Fuego amigo: ACTIVADO"
+      lore:
+        - "<#FCA5A5>Los miembros pueden dañarse."
+        - "<gray>Clic para desactivar (oficial+)."
+    friendly-fire-off:
+      material: SHIELD
+      name: "<#F87171><bold>Fuego amigo: DESACTIVADO"
+      lore:
+        - "<#FCA5A5>Los miembros no pueden dañarse."
+        - "<gray>Clic para activar (oficial+)."
+    top:
+      material: GOLDEN_HELMET
+      name: "<#EF4444><bold>Top de clanes"
+      lore:
+        - "<gray>Ranking por ELO, victorias o kills."
+    invites:
+      material: WRITABLE_BOOK
+      name: "<#EF4444><bold>Invitaciones"
+      lore:
+        - "<#FCA5A5>Tienes %count% invitación(es)."
+        - "<gray>Clic para verlas."
+    create:
+      material: RED_BANNER
+      name: "<#EF4444><bold>Crear un clan"
+      lore:
+        - "<gray>Escribe en el chat:"
+        - "<#FCA5A5>/clan create <nombre> <tag>"
+        - "<gray>Clic para que te lo sugiera."
+    leave:
+      material: OAK_DOOR
+      name: "<#F87171><bold>Abandonar el clan"
+      lore:
+        - "<gray>Pide confirmación."
+    disband:
+      material: TNT
+      name: "<#EF4444><bold>Disolver el clan"
+      lore:
+        - "<#FCA5A5>Elimina el clan para siempre."
+        - "<gray>Pide confirmación."
+    back:
+      material: ARROW
+      name: "<#F87171>Volver"
+    close:
+      material: BARRIER
+      name: "<#F87171>Cerrar"
+    member:
+      material: PLAYER_HEAD
+      name: "<#EF4444>%player%"
+      lore:
+        - "<#F87171>Rango: <white>%role%"
+        - "<#F87171>ELO: <white>%elo%"
+        - "<#F87171>Estado: <white>%status%"
+        - "<gray>Clic para gestionar."
+    promote:
+      material: LIME_DYE
+      name: "<#F87171><bold>Promover a Oficial"
+      lore:
+        - "<gray>Solo el líder."
+    demote:
+      material: GRAY_DYE
+      name: "<#F87171><bold>Degradar a Miembro"
+      lore:
+        - "<gray>Solo el líder."
+    kick:
+      material: IRON_SWORD
+      name: "<#EF4444><bold>Expulsar"
+      lore:
+        - "<gray>Pide confirmación."
+    make-leader:
+      material: GOLDEN_HELMET
+      name: "<#EF4444><bold>Ceder el liderazgo"
+      lore:
+        - "<gray>Pasarás a ser Oficial."
+        - "<gray>Pide confirmación."
+    invite:
+      material: PAPER
+      name: "<#EF4444><bold>%clan%</bold></#EF4444> <dark_gray>[%tag%]</dark_gray>"
+      lore:
+        - "<#F87171>Invita: <white>%player%"
+        - "<#F87171>Miembros: <white>%members%/%max%"
+        - "<#F87171>Expira en: <white>%time%"
+        - ""
+        - "<#EF4444>Clic izquierdo: aceptar"
+        - "<gray>Clic derecho: rechazar"
+    no-invites:
+      material: GRAY_DYE
+      name: "<gray>No tienes invitaciones"
+    top-entry:
+      material: RED_BANNER
+      name: "<#EF4444>#%rank% %clan%</#EF4444> <dark_gray>[%tag%]</dark_gray>"
+      lore:
+        - "<#F87171>ELO medio: <white>%elo%"
+        - "<#F87171>Duelos ganados: <white>%wins%"
+        - "<#F87171>Kills: <white>%kills%"
+        - "<#F87171>Miembros: <white>%members%"
+    top-sort:
+      material: HOPPER
+      name: "<#EF4444><bold>Ordenar por: %sort%"
+      lore:
+        - "<gray>Clic para cambiar (ELO → Victorias → Kills)."
+    top-empty:
+      material: GRAY_DYE
+      name: "<gray>Todavía no hay clanes"
+    confirm:
+      material: RED_CONCRETE
+      name: "<#EF4444><bold>Confirmar: %action%"
+      lore:
+        - "<#FCA5A5>Esta acción no se puede deshacer."
+    cancel:
+      material: GRAY_CONCRETE
+      name: "<gray><bold>Cancelar"

@@ -15,6 +15,7 @@ It uses no resource pack or textures: everything is code, built from MiniMessage
 | Duels | `duels.yml` | `/duel` 1v1, 2v2 and FFA, clickable accept/deny, YAML kits or your own inventory (restored afterwards), arenas, countdown, ELO |
 | Mini-events | `events.yml` | KOTH and Supply Drop, scheduled or manual, with a red BossBar, capture timer that resets when you leave or take damage, and rewards |
 | HUD & Stats | `config.yml` | HUD with damage, rival health and combo (`/pvp hud`); async stats in SQLite (YAML fallback), top lists, PlaceholderAPI |
+| Clans (1.1.0) | `clans.yml` | Clans with LEADER/OFFICER/MEMBER ranks, invitations, friendly fire, clan chat, clan stats and a full GUI (main, members, invitations, top, confirmation) |
 
 ## Installation
 1. Build it (see below) or take `target/RadiantPvP-<version>.jar`.
@@ -41,9 +42,46 @@ It uses no resource pack or textures: everything is code, built from MiniMessage
 
 `radiantpvp.combat.bypass` means the player is never tagged and never penalised.
 
+### Clans (`radiantpvp.clan`, on by default)
+
+| Command | Who | Description |
+|---|---|---|
+| `/clan` or `/clan gui` | anyone | Opens the main clan menu |
+| `/clan create <name> <tag>` | no clan | Creates a clan; you become its leader |
+| `/clan invite <player>` | officer+ | Invites a player (with a cooldown; the invite expires after `invite-expire`) |
+| `/clan accept [clan]`, `/clan deny [clan]` | invited | Accepts/denies; with several invites and no name it opens the invitations menu |
+| `/clan kick <player>` | officer+ | Officers kick members, the leader kicks anyone |
+| `/clan promote <player>`, `/clan demote <player>` | leader | Member ⇄ officer |
+| `/clan leader <player>` | leader | Hands over leadership (you become an officer) |
+| `/clan leave` | member/officer | Leaves the clan (a leader alone in the clan disbands it) |
+| `/clan disband` | leader | Opens a confirmation screen and deletes the clan |
+| `/clan info [clan]`, `/clan top [elo\|wins\|kills]` | anyone | Clan info / ranking in chat |
+| `/clan ff` | officer+ | Toggles friendly fire |
+| `/clan chat [message]`, `/c [message]` | member | Clan chat; with no text it toggles chat mode (everything you type goes to the clan) |
+
+## Clan GUIs
+- **Main menu** (`/clan`). Without a clan it offers *Create a clan* (suggests the command in chat), *Invitations* (with a counter) and *Top clans*. With a clan it shows a banner summary (leader, members, average ELO, kills, deaths, duel wins and your rank), plus *Members*, a *Friendly fire* toggle, *Top clans* and *Leave/Disband*, which always asks for confirmation.
+- **Members:** one head per member with rank, ELO and online status. You can only manage someone of lower rank than you. In their menu you can *Promote*, *Demote*, *Kick* (with confirmation) and *Hand over leadership* (with confirmation).
+- **Invitations:** each invitation shows the clan, who invited you, its size and the time left. **Left click accepts, right click denies.**
+- **Top clans:** up to 28 clans; the hopper cycles the order between ELO → Wins → Kills.
+- **Protection:** every GUI uses its own `InventoryHolder`. Any click, shift-click, number key, drag or hopper move is cancelled, and actions run one tick later with a short anti-spam delay. State is cleared when the inventory closes or the player disconnects, and the GUIs close themselves for anyone who gets kicked or whose clan is disbanded.
+
+All titles, materials, names and lore are in `clans.yml → gui`.
+
+### Integration
+- **Friendly fire:** with it off, members of the same clan can't hurt each other with melee, projectiles, crystals/TNT or harmful potions. In a **duel** it is ignored, so two clanmates can still duel each other.
+- **Clan stats:** kills/deaths between different clans and duel wins (once per clan per duel). The clan's ELO is the average of its members' ELO.
+- `/pvp stats [player]` shows the player's clan, and `/pvp top clans [elo|wins|kills]` shows the clan ranking.
+- Clans are stored in the same database (`stats.db`, tables `radiantpvp_clans` and `radiantpvp_clan_members`) or in `data/clans.yml` with YAML. Writes are asynchronous on the stats thread.
+
 ## PlaceholderAPI
 `%radiantpvp_kills%`, `deaths`, `kd`, `streak`, `best_streak`, `duel_wins`, `duel_losses`, `elo`, `points`,
-`bounty`, `bounty_raw`, `combat`, `combat_time`, `in_duel`, `combo`, `hud`.
+`bounty`, `bounty_raw`, `combat`, `combat_time`, `in_duel`, `combo`, `hud`,
+`clan`, `clan_tag`, `clan_role`, `clan_members`, `clan_elo`, `clan_kills`, `clan_wins`, `clan_ff` (empty if the player has no clan).
+
+## Changes
+- **1.1.0:** clan system with GUIs (`clans.yml`), clan friendly fire in combat, clan in `/pvp stats`, `/pvp top clans`, clan placeholders.
+- **1.0.0:** first version.
 
 ## How it works
 - **Combat logout:** with `punishment: NPC`, a mannequin (villager by default) stays in the world with your armor and health for `lifetime`. If someone kills it, it drops your inventory, the killer gets the kill (and any bounty), and you join again with an empty inventory. Pending punishments survive restarts (`data/combatlog.yml`).
@@ -54,7 +92,7 @@ It uses no resource pack or textures: everything is code, built from MiniMessage
 - **Stats:** a single dedicated thread does all SQLite/YAML access. Data loads before join and saves every `save-interval` and on quit.
 
 ## Versioning and updates
-- The plugin starts at `1.0.0` (`pom.xml` → `plugin.yml`). The version is stored in `plugins/RadiantPvP/.last-version`, and when it changes the console prints `previous version -> new version`, or a first-install notice.
+- Current version: `1.1.0` (`pom.xml` → `plugin.yml`). The version is stored in `plugins/RadiantPvP/.last-version`, and when it changes the console prints `previous version -> new version`, or a first-install notice.
 - `update-checker` in `config.yml` checks asynchronously against **GitHub** (`TTVPrivalo21/RadiantPvP`) or **Spigot**. With `spigot-resource-id: 0`, it looks the resource up by name on the `spigot-author-url` page. Network errors and 404s are ignored silently. With `notify-admins-on-join: true`, admins get a clickable notice when they join.
 
 ## Build

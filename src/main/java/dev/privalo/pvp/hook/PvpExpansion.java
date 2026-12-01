@@ -64,6 +64,28 @@ public final class PvpExpansion extends PlaceholderExpansion {
             case "in_duel" -> String.valueOf(plugin.duels().inDuel(player));
             case "combo" -> String.valueOf(plugin.hud().combo(player.getUniqueId()));
             case "hud" -> String.valueOf(stats.hud());
+            default -> clan(player, params.toLowerCase(Locale.ROOT));
+        };
+    }
+
+    /** %radiantpvp_clan%, clan_tag, clan_role, clan_members, clan_elo, clan_kills, clan_wins, clan_ff ("" without clan). */
+    private String clan(Player player, String params) {
+        if (!params.startsWith("clan")) {
+            return null;
+        }
+        dev.privalo.pvp.clan.Clan clan = plugin.clans().clanOf(player.getUniqueId());
+        if (clan == null) {
+            return "";
+        }
+        return switch (params) {
+            case "clan" -> clan.name();
+            case "clan_tag" -> clan.tag();
+            case "clan_role" -> plugin.clans().roleName(clan.member(player.getUniqueId()).role());
+            case "clan_members" -> String.valueOf(clan.size());
+            case "clan_elo" -> String.valueOf(plugin.clans().elo(clan));
+            case "clan_kills" -> String.valueOf(clan.kills());
+            case "clan_wins" -> String.valueOf(clan.duelWins());
+            case "clan_ff" -> String.valueOf(clan.friendlyFire());
             default -> null;
         };
     }

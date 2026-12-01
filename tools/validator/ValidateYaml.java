@@ -24,7 +24,7 @@ public final class ValidateYaml {
     private static final List<String> errors = new ArrayList<>();
     private static final List<String> warnings = new ArrayList<>();
     private static final MiniMessage MM = MiniMessage.miniMessage();
-    private static final Set<String> CODE_ONLY_LITERALS = Set.of("best-streak", "duel-wins", "duel-losses");
+    private static final Set<String> CODE_ONLY_LITERALS = Set.of("best-streak", "duel-wins", "duel-losses", "friendly-fire");
 
     public static void main(String[] args) throws Exception {
         File dir = new File(args[0]);
@@ -35,6 +35,7 @@ public final class ValidateYaml {
         YamlConfiguration streaks = load(dir, "streaks.yml");
         YamlConfiguration duels = load(dir, "duels.yml");
         YamlConfiguration events = load(dir, "events.yml");
+        YamlConfiguration clans = load(dir, "clans.yml");
         YamlConfiguration plugin = load(dir, "plugin.yml");
         if (!errors.isEmpty()) {
             finish();
@@ -43,7 +44,7 @@ public final class ValidateYaml {
 
         // plugin.yml
         require(plugin, "plugin.yml", "name", "version", "main", "api-version");
-        for (String command : List.of("pvp", "duel", "bounty")) {
+        for (String command : List.of("pvp", "duel", "bounty", "clan", "clanchat")) {
             if (!plugin.isConfigurationSection("commands." + command)) {
                 errors.add("plugin.yml: falta el comando '" + command + "'");
             }
@@ -213,9 +214,12 @@ public final class ValidateYaml {
             }
         }
 
+        // clans.yml
+        validateClans(clans);
+
         // literals used in the code: message keys must exist
         Set<String> knownKeys = new HashSet<>();
-        for (YamlConfiguration yaml : List.of(config, combat, streaks, duels, events)) {
+        for (YamlConfiguration yaml : List.of(config, combat, streaks, duels, events, clans)) {
             for (String path : yaml.getKeys(true)) {
                 knownKeys.add(path.substring(path.lastIndexOf('.') + 1));
             }
@@ -236,6 +240,78 @@ public final class ValidateYaml {
         }
         System.out.println("Literales del código comprobados: " + checked);
         finish();
+    }
+
+    private static final List<String> GUI_TITLES = List.of("main", "main-no-clan", "members", "member", "invites", "top", "confirm");
+    private static final List<String> GUI_ITEMS = List.of("summary", "members", "friendly-fire-on", "friendly-fire-off", "top",
+            "invites", "create", "leave", "disband", "back", "close", "member", "promote", "demote", "kick", "make-leader",
+            "invite", "no-invites", "top-entry", "top-sort", "top-empty", "confirm", "cancel");
+
+    private static void validateClans(YamlConfiguration clans) {
+        String file = "clans.yml";
+        int max = clans.getInt("max-members", -1);
+        if (max < 2 || max > 28) {
+            errors.add(file + ": max-members debe estar entre 2 y 28 (cabe en una página de GUI)");
+        }
+        for (String part : List.of("name", "tag")) {
+            int min = clans.getInt(part + ".min-length", -1);
+            int maxLength = clans.getInt(part + ".max-length", -1);
+            if (min < 1 || maxLength < min) {
+                errors.add(file + ": " + part + ".min-length/max-length inválidos");
+            }
+        }
+        try {
+            java.util.regex.Pattern.compile(clans.getString("allowed-pattern", ""));
+        } catch (java.util.regex.PatternSyntaxException ex) {
+            errors.add(file + ": allowed-pattern no es una expresión regular válida");
+        }
+        duration(clans, file, "invite-cooldown", "invite-expire");
+        if (!clans.isBoolean("friendly-fire-default")) {
+            errors.add(file + ": friendly-fire-default debe ser true/false");
+        }
+        miniMessage(file + " chat-format", clans.getString("chat-format"));
+        for (String role : List.of("LEADER", "OFFICER", "MEMBER")) {
+            if (clans.getString("roles." + role) == null) {
+                errors.add(file + ": falta roles." + role);
+            }
+        }
+        ConfigurationSection messages = clans.getConfigurationSection("messages");
+        if (messages == null) {
+            errors.add(file + ": falta la sección messages");
+        } else {
+            for (String key : messages.getKeys(false)) {
+                if (key.equals("true") || key.equals("false")) {
+                    errors.add(file + ": la clave '" + key + "' es yes/no/on/off sin comillas (YAML la convierte en booleano)");
+                }
+                miniMessage(file + " messages." + key, messages.getString(key));
+            }
+        }
+        Material filler = Material.matchMaterial(clans.getString("gui.filler", ""));
+        if (filler == null) {
+            errors.add(file + ": gui.filler no es un material válido");
+        }
+        for (String title : GUI_TITLES) {
+            String text = clans.getString("gui.titles." + title);
+            if (text == null) {
+                errors.add(file + ": falta gui.titles." + title);
+            } else {
+                miniMessage(file + " gui.titles." + title, text);
+            }
+        }
+        for (String key : GUI_ITEMS) {
+            ConfigurationSection item = clans.getConfigurationSection("gui.items." + key);
+            if (item == null) {
+                errors.add(file + ": falta el botón gui.items." + key);
+                continue;
+            }
+            if (Material.matchMaterial(item.getString("material", "")) == null) {
+                errors.add(file + ": gui.items." + key + ".material inválido '" + item.getString("material") + "'");
+            }
+            miniMessage(file + " gui.items." + key + ".name", item.getString("name"));
+            for (String line : item.getStringList("lore")) {
+                miniMessage(file + " gui.items." + key + ".lore", line);
+            }
+        }
     }
 
     private static YamlConfiguration load(File dir, String name) {
@@ -370,6 +446,6 @@ public final class ValidateYaml {
             System.out.println("VALIDACIÓN FALLIDA: " + errors.size() + " error(es)");
             System.exit(1);
         }
-        System.out.println("YAML OK: config.yml, combat.yml, streaks.yml, duels.yml, events.yml, plugin.yml");
+        System.out.println("YAML OK: config.yml, combat.yml, streaks.yml, duels.yml, events.yml, clans.yml, plugin.yml");
     }
 }

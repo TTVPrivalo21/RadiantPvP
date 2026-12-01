@@ -136,6 +136,11 @@ public final class SqliteStorage implements StatsStorage {
         return "SQLite";
     }
 
+    /** Shared connection (clans use the same database); only touch it from the stats thread. */
+    public Connection connection() {
+        return connection;
+    }
+
     private static PlayerStats read(ResultSet rs) throws SQLException {
         return new PlayerStats(UUID.fromString(rs.getString("uuid")), rs.getString("name"), rs.getInt("kills"),
                 rs.getInt("deaths"), rs.getInt("streak"), rs.getInt("best_streak"), rs.getInt("duel_wins"),

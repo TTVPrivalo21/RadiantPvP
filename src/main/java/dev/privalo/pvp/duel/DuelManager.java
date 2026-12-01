@@ -575,6 +575,7 @@ public final class DuelManager implements Listener {
                 plugin.msg().send(loser, "duel-elo", "elo_change", StatsManager.signed(change[1]), "elo", String.valueOf(ls.elo()));
             }
         }
+        plugin.clans().recordDuelWin(winners);
         ConfigurationSection reward = config().getConfigurationSection("reward");
         for (UUID uuid : winners) {
             Player player = Bukkit.getPlayer(uuid);

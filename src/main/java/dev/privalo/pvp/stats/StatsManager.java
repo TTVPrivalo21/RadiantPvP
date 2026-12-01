@@ -108,6 +108,28 @@ public final class StatsManager implements Listener {
         return storage == null ? "?" : storage.name();
     }
 
+    /** The open stats backend (clans reuse its SQLite connection). */
+    public StatsStorage storage() {
+        return storage;
+    }
+
+    /** Runs a task on the single storage thread (ignored after shutdown). */
+    public void async(Runnable task) {
+        if (executor != null && !executor.isShutdown()) {
+            executor.execute(task);
+        }
+    }
+
+    /** Runs a task on the storage thread and waits for it (startup only). */
+    public <T> T blocking(java.util.concurrent.Callable<T> task) throws Exception {
+        return executor.submit(task).get(15, TimeUnit.SECONDS);
+    }
+
+    /** Cached stats of an online player, or null. */
+    public PlayerStats cached(UUID uuid) {
+        return cache.get(uuid);
+    }
+
     private PlayerStats fresh(UUID uuid, String name) {
         return new PlayerStats(uuid, name, plugin.getConfig().getInt("elo.start", 1000),
                 plugin.getConfig().getBoolean("hud.default-enabled", true));

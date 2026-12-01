@@ -20,6 +20,14 @@ commands:
     description: Pon o consulta recompensas por la cabeza de un jugador.
     usage: /bounty <jugador> <cantidad>
     aliases: [recompensa]
+  clan:
+    description: Sistema de clanes (sin argumentos abre el menú).
+    usage: /clan [create|gui|invite|accept|deny|kick|leave|promote|demote|leader|info|chat|top|ff|disband]
+    aliases: [clanes, clans]
+  clanchat:
+    description: Chat de clan (/c <mensaje>, /c alterna el modo chat).
+    usage: /c [mensaje]
+    aliases: [c]
 
 permissions:
   radiantpvp.use:
@@ -31,6 +39,9 @@ permissions:
   radiantpvp.bounty:
     description: Usar /bounty.
     default: true
+  radiantpvp.clan:
+    description: Usar /clan y /c.
+    default: true
   radiantpvp.combat.bypass:
     description: Nunca recibe etiqueta de combate ni penalizaciones.
     default: false
@@ -41,3 +52,4 @@ permissions:
       radiantpvp.use: true
       radiantpvp.duel: true
       radiantpvp.bounty: true
+      radiantpvp.clan: true

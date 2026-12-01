@@ -159,6 +159,7 @@ public final class StreakManager implements Listener {
         }
         PlayerStats stats = plugin.stats().get(killer);
         int streak = stats.addKill();
+        plugin.clans().recordKill(killer.getUniqueId(), victimId);
         if (eloGain != 0) {
             stats.elo(stats.elo() + eloGain);
         }

@@ -66,9 +66,10 @@ messages:
     <#EF4444><bold>RadiantPvP</bold></#EF4444> <dark_gray>·</dark_gray> <#FCA5A5>comandos</#FCA5A5>
     <#F87171>/pvp hud</#F87171> <gray>activa/desactiva el HUD de combate</gray>
     <#F87171>/pvp stats [jugador]</#F87171> <gray>estadísticas</gray>
-    <#F87171>/pvp top [kills|deaths|kd|streak|best|elo|duels|points]</#F87171> <gray>clasificación</gray>
+    <#F87171>/pvp top [kills|deaths|kd|streak|best|elo|duels|points|clans]</#F87171> <gray>clasificación</gray>
     <#F87171>/duel <jugador> [kit]</#F87171> <gray>duelo 1v1 · /duel 2v2 · /duel ffa</gray>
     <#F87171>/bounty <jugador> <cantidad></#F87171> <gray>recompensa por su cabeza</gray>
+    <#F87171>/clan</#F87171> <gray>menú de clanes · /c <mensaje> chat de clan</gray>
   help-admin: |-
     <#F87171>/pvp koth <start|stop|list|create|delete></#F87171> <gray>Rey de la Colina</gray>
     <#F87171>/pvp drop <start|stop|addloc|clearlocs|list></#F87171> <gray>Supply Drop</gray>

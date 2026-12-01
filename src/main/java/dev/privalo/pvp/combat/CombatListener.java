@@ -95,12 +95,31 @@ public final class CombatListener implements Listener {
                 && (safezones.isSafe(victim.getLocation()) || safezones.isSafe(attacker.getLocation()));
     }
 
+    /** The player behind any damage (melee, projectile, potion cloud, TNT, crystal), ignoring the tag-on toggles. */
+    private static Player responsible(EntityDamageByEntityEvent event) {
+        Entity damager = event.getDamager();
+        if (damager instanceof Player player) {
+            return player;
+        }
+        if (damager instanceof Projectile projectile && projectile.getShooter() instanceof Player player) {
+            return player;
+        }
+        if (damager instanceof AreaEffectCloud cloud && cloud.getSource() instanceof Player player) {
+            return player;
+        }
+        if (damager instanceof TNTPrimed tnt && tnt.getSource() instanceof Player player) {
+            return player;
+        }
+        return event.getDamageSource().getCausingEntity() instanceof Player player ? player : null;
+    }
+
+    /** Safe zones and clan friendly fire; duels are left to the duel manager. */
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
-    public void onSafezoneDamage(EntityDamageByEntityEvent event) {
+    public void onProtectedDamage(EntityDamageByEntityEvent event) {
         if (!(event.getEntity() instanceof Player victim)) {
             return;
         }
-        Player attacker = attacker(event);
+        Player attacker = responsible(event);
         if (attacker == null || attacker.equals(victim) || plugin.duels().inDuel(victim)) {
             return;
         }
@@ -109,7 +128,18 @@ public final class CombatListener implements Listener {
             if (notice(attacker.getUniqueId())) {
                 plugin.msg().sendBar(attacker, "combat-safezone-pvp");
             }
+            return;
         }
+        if (plugin.clans().protects(attacker, victim)) {
+            event.setCancelled(true);
+            if (notice(attacker.getUniqueId())) {
+                plugin.clans().msg().sendBar(attacker, "friendly-fire-blocked");
+            }
+        }
+    }
+
+    private boolean blocked(Player attacker, Player victim) {
+        return pvpBlockedBySafezone(attacker, victim) || plugin.clans().protects(attacker, victim);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -138,7 +168,7 @@ public final class CombatListener implements Listener {
             if (!(entity instanceof Player victim) || victim.equals(shooter) || plugin.duels().inDuel(victim)) {
                 continue;
             }
-            if (pvpBlockedBySafezone(shooter, victim)) {
+            if (blocked(shooter, victim)) {
                 event.setIntensity(victim, 0);
                 continue;
             }
@@ -163,7 +193,7 @@ public final class CombatListener implements Listener {
             return;
         }
         event.getAffectedEntities().removeIf(entity -> entity instanceof Player victim && !victim.equals(shooter)
-                && !plugin.duels().inDuel(victim) && pvpBlockedBySafezone(shooter, victim));
+                && !plugin.duels().inDuel(victim) && blocked(shooter, victim));
         if (!config().getBoolean("tag-on.potions", true)) {
             return;
         }

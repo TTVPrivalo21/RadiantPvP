@@ -95,6 +95,13 @@ public final class PvpCommand implements TabExecutor {
                 return;
             }
             plugin.msg().sendPlain(sender, "stats", statsPlaceholders(stats));
+            dev.privalo.pvp.clan.Clan clan = plugin.clans().clanOf(stats.uuid());
+            if (clan == null) {
+                plugin.clans().msg().sendPlain(sender, "stats-no-clan");
+            } else {
+                plugin.clans().msg().sendPlain(sender, "stats-clan", "clan", clan.name(), "tag", clan.tag(),
+                        "role", plugin.clans().roleName(clan.member(stats.uuid()).role()));
+            }
         });
     }
 
@@ -107,6 +114,10 @@ public final class PvpCommand implements TabExecutor {
     }
 
     private void top(CommandSender sender, String[] args) {
+        if (args.length > 1 && (args[1].equalsIgnoreCase("clans") || args[1].equalsIgnoreCase("clanes"))) {
+            plugin.clans().sendTop(sender, dev.privalo.pvp.clan.ClanManager.Sort.parse(args.length > 2 ? args[2] : null));
+            return;
+        }
         TopStat stat = TopStat.parse(args.length > 1 ? args[1] : "kills");
         if (stat == null) {
             plugin.msg().send(sender, "top-invalid");
@@ -345,6 +356,7 @@ public final class PvpCommand implements TabExecutor {
                     for (TopStat stat : TopStat.values()) {
                         options.add(stat.id());
                     }
+                    options.add("clans");
                 }
                 case "koth" -> {
                     if (admin) {

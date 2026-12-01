@@ -1,10 +1,14 @@
 package dev.privalo.pvp;
 
+import dev.privalo.pvp.clan.ClanManager;
+import dev.privalo.pvp.clan.gui.MenuManager;
 import dev.privalo.pvp.combat.CombatListener;
 import dev.privalo.pvp.combat.CombatLogger;
 import dev.privalo.pvp.combat.CombatManager;
 import dev.privalo.pvp.combat.Safezones;
 import dev.privalo.pvp.command.BountyCommand;
+import dev.privalo.pvp.command.ClanChatCommand;
+import dev.privalo.pvp.command.ClanCommand;
 import dev.privalo.pvp.command.DuelCommand;
 import dev.privalo.pvp.command.PvpCommand;
 import dev.privalo.pvp.duel.DuelManager;
@@ -41,6 +45,7 @@ public final class RadiantPvP extends JavaPlugin {
     private final ConfigFile streaksFile = new ConfigFile(this, "streaks.yml");
     private final ConfigFile duelsFile = new ConfigFile(this, "duels.yml");
     private final ConfigFile eventsFile = new ConfigFile(this, "events.yml");
+    private final ConfigFile clansFile = new ConfigFile(this, "clans.yml");
     private final Set<String> disabledWorlds = new HashSet<>();
 
     private StatsManager stats;
@@ -55,6 +60,8 @@ public final class RadiantPvP extends JavaPlugin {
     private SupplyDropManager drops;
     private EventScheduler scheduler;
     private UpdateChecker updates;
+    private ClanManager clans;
+    private MenuManager menus;
 
     @Override
     public void onEnable() {
@@ -75,6 +82,9 @@ public final class RadiantPvP extends JavaPlugin {
         drops = new SupplyDropManager(this);
         scheduler = new EventScheduler(this);
         updates = new UpdateChecker(this);
+        clans = new ClanManager(this);
+        menus = new MenuManager(this);
+        clans.start();
         applyReload();
 
         PluginManager pm = getServer().getPluginManager();
@@ -86,10 +96,14 @@ public final class RadiantPvP extends JavaPlugin {
         pm.registerEvents(koth, this);
         pm.registerEvents(drops, this);
         pm.registerEvents(updates, this);
+        pm.registerEvents(clans, this);
+        pm.registerEvents(menus, this);
 
         register("pvp", new PvpCommand(this));
         register("duel", new DuelCommand(this));
         register("bounty", new BountyCommand(this));
+        register("clan", new ClanCommand(this));
+        register("clanchat", new ClanChatCommand(this));
 
         if (pm.getPlugin("PlaceholderAPI") != null) {
             try {
@@ -126,6 +140,13 @@ public final class RadiantPvP extends JavaPlugin {
         if (hud != null) {
             hud.shutdown();
         }
+        if (menus != null) {
+            menus.closeAll();
+        }
+        if (clans != null) {
+            // queues the clan save on the stats thread before it shuts down
+            clans.shutdown();
+        }
         if (stats != null) {
             stats.shutdown();
         }
@@ -148,6 +169,7 @@ public final class RadiantPvP extends JavaPlugin {
         streaksFile.load();
         duelsFile.load();
         eventsFile.load();
+        clansFile.load();
         disabledWorlds.clear();
         for (String world : getConfig().getStringList("disabled-worlds")) {
             disabledWorlds.add(world.toLowerCase(java.util.Locale.ROOT));
@@ -170,6 +192,7 @@ public final class RadiantPvP extends JavaPlugin {
         loadFiles();
         stats.reload();
         applyReload();
+        clans.reload();
         updates.check();
         return System.currentTimeMillis() - start;
     }
@@ -239,6 +262,18 @@ public final class RadiantPvP extends JavaPlugin {
 
     public void saveEventsConfig() {
         eventsFile.save();
+    }
+
+    public YamlConfiguration clansConfig() {
+        return clansFile.get();
+    }
+
+    public ClanManager clans() {
+        return clans;
+    }
+
+    public MenuManager menus() {
+        return menus;
     }
 
     public StatsManager stats() {
