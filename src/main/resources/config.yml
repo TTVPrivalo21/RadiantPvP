@@ -154,6 +154,7 @@ messages:
   duel-win-title: "<#EF4444><bold>VICTORIA</bold></#EF4444>"
   duel-lose-title: "<#F87171><bold>DERROTA</bold></#F87171>"
   duel-elo: "<#F87171>ELO <#FCA5A5>%elo_change%</#FCA5A5> <dark_gray>→</dark_gray> <#EF4444>%elo%</#EF4444>"
+  duel-item-blocked: "<#FCA5A5>Durante un duelo no puedes soltar, guardar ni colocar eso."
   duel-command-blocked: "<#FCA5A5>No puedes usar comandos durante un duelo."
 
   # ── Arenas ──

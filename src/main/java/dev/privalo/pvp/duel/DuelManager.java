@@ -27,6 +27,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
@@ -128,10 +129,31 @@ public final class DuelManager implements Listener {
     private final Map<Integer, Request> requests = new LinkedHashMap<>();
     private final Map<UUID, Duel> duels = new HashMap<>();
     private final Map<UUID, PlayerSnapshot> pendingRestore = new HashMap<>();
+    private final DuelRecovery recovery;
+    private final DuelGuard guard;
     private int nextId = 1;
 
     public DuelManager(RadiantPvP plugin) {
         this.plugin = plugin;
+        this.recovery = new DuelRecovery(plugin);
+        this.guard = new DuelGuard(plugin, this);
+    }
+
+    /** Listener that keeps the items of a duel inside the duel. */
+    public Listener guard() {
+        return guard;
+    }
+
+    /** Running duel of a player as an opaque token, or null. */
+    Object duelOf(UUID uuid) {
+        return duels.get(uuid);
+    }
+
+    /** Gives a player back what they had; the copy on disk goes away only once the player is saved. */
+    private void giveBack(Player player, PlayerSnapshot snapshot, boolean teleport) {
+        snapshot.restore(player, teleport);
+        player.saveData();
+        recovery.delete(player.getUniqueId());
     }
 
     private YamlConfiguration config() {
@@ -443,13 +465,25 @@ public final class DuelManager implements Listener {
             notifyAll(request, "duel-no-arena", "needed", String.valueOf(needed));
             return;
         }
+        Map<UUID, PlayerSnapshot> snapshots = new HashMap<>();
+        for (Player player : players) {
+            // returns the items of the cursor and of open menus to the inventory before copying it
+            player.closeInventory();
+            PlayerSnapshot snapshot = new PlayerSnapshot(player);
+            if (!recovery.save(player.getUniqueId(), snapshot)) {
+                snapshots.keySet().forEach(recovery::delete);
+                notifyAll(request, "duel-cancelled");
+                return;
+            }
+            snapshots.put(player.getUniqueId(), snapshot);
+        }
         arena.inUse(true);
         Duel duel = new Duel(request.mode, arena, request.kit, request.teams);
         Kit kit = kits.get(request.kit.toLowerCase(Locale.ROOT));
         int ffaIndex = 0;
         for (Player player : players) {
             plugin.combat().untag(player, false);
-            duel.snapshots.put(player.getUniqueId(), new PlayerSnapshot(player));
+            duel.snapshots.put(player.getUniqueId(), snapshots.get(player.getUniqueId()));
             duel.names.put(player.getUniqueId(), player.getName());
             duel.alive.add(player.getUniqueId());
             duels.put(player.getUniqueId(), duel);
@@ -612,18 +646,19 @@ public final class DuelManager implements Listener {
     /** Restores everyone and frees the arena. */
     private void finish(Duel duel) {
         for (Map.Entry<UUID, PlayerSnapshot> entry : duel.snapshots.entrySet()) {
-            duels.remove(entry.getKey());
             Player player = Bukkit.getPlayer(entry.getKey());
-            if (player == null) {
-                continue;
+            if (player != null) {
+                if (player.isDead()) {
+                    pendingRestore.put(entry.getKey(), entry.getValue());
+                } else {
+                    giveBack(player, entry.getValue(), true);
+                }
             }
-            if (player.isDead()) {
-                pendingRestore.put(entry.getKey(), entry.getValue());
-            } else {
-                entry.getValue().restore(player, true);
-            }
+            // after giving everything back: until then the guard still protects this player's items
+            duels.remove(entry.getKey());
         }
         duel.snapshots.clear();
+        guard.clean(duel);
         duel.arena.inUse(false);
     }
 
@@ -636,10 +671,12 @@ public final class DuelManager implements Listener {
             }
             for (Map.Entry<UUID, PlayerSnapshot> entry : duel.snapshots.entrySet()) {
                 Player player = Bukkit.getPlayer(entry.getKey());
+                // dead players keep their copy on disk and get it back when they join again
                 if (player != null && !player.isDead()) {
-                    entry.getValue().restore(player, true);
+                    giveBack(player, entry.getValue(), true);
                 }
             }
+            guard.clean(duel);
             duel.arena.inUse(false);
         }
         duels.clear();
@@ -722,7 +759,11 @@ public final class DuelManager implements Listener {
     public void onRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
         PlayerSnapshot snapshot = pendingRestore.remove(player.getUniqueId());
-        if (snapshot == null) {
+        if (snapshot == null && !inDuel(player)) {
+            snapshot = recovery.load(player.getUniqueId()); // died before a plugin reload
+        }
+        PlayerSnapshot saved = snapshot;
+        if (saved == null) {
             Duel duel = duels.get(player.getUniqueId());
             if (duel != null && duel.state != State.ENDING) {
                 event.setRespawnLocation(duel.arena.spawns().get(0));
@@ -733,14 +774,19 @@ public final class DuelManager implements Listener {
                 });
             } else if (duel != null) {
                 // the duel is ending: restore as soon as it finishes for this player
-                event.setRespawnLocation(duel.snapshots.get(player.getUniqueId()).location());
+                Location back = duel.snapshots.get(player.getUniqueId()).location();
+                if (back != null) {
+                    event.setRespawnLocation(back);
+                }
             }
             return;
         }
-        event.setRespawnLocation(snapshot.location());
+        if (saved.location() != null) {
+            event.setRespawnLocation(saved.location());
+        }
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (player.isOnline()) {
-                snapshot.restore(player, false);
+                giveBack(player, saved, false);
             }
         });
     }
@@ -796,9 +842,31 @@ public final class DuelManager implements Listener {
             eliminate(duel, player, null, false);
         }
         PlayerSnapshot snapshot = duel.snapshots.remove(player.getUniqueId());
-        duels.remove(player.getUniqueId());
         if (snapshot != null && !player.isDead()) {
-            snapshot.restore(player, true);
+            giveBack(player, snapshot, true);
         }
+        duels.remove(player.getUniqueId());
+    }
+
+    /** A copy on disk means the duel never gave the inventory back (crash, or they left while dead). */
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onJoin(PlayerJoinEvent event) {
+        recover(event.getPlayer());
+    }
+
+    private void recover(Player player) {
+        if (!recovery.exists(player.getUniqueId())) {
+            return;
+        }
+        PlayerSnapshot snapshot = recovery.load(player.getUniqueId());
+        if (snapshot == null) {
+            return;
+        }
+        if (player.isDead()) {
+            pendingRestore.put(player.getUniqueId(), snapshot);
+            return;
+        }
+        giveBack(player, snapshot, true);
+        plugin.getLogger().info("Inventario previo al duelo devuelto a " + player.getName() + ".");
     }
 }

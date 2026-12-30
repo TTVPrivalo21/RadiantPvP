@@ -127,6 +127,7 @@ All titles, materials, names and lore are in `clans.yml → gui`.
 (e.g. `%radiantpvp_clan_flag_open-join%`). All of them are empty if the player has no clan.
 
 ## Changes
+- **1.2.1:** fixes item duplication in duels: items can't be dropped, picked up or stored, and placed blocks, arrows and tridents are removed at the end. The previous inventory is also kept on disk, so a crash or leaving while dead no longer loses it.
 - **1.2.0:** admin panels (`/pvp admin`, `/clan admin`), clan flags, alliances/rivalries with war points, clan home with a warmup, persistent shared chest, bank and upgrades (slots, chest, level), join requests, banner, new placeholders, safe SQLite/YAML migration, and missing YAML keys are added on update.
 - **1.1.0:** clan system with GUIs (`clans.yml`), clan friendly fire in combat, clan in `/pvp stats`, `/pvp top clans`, clan placeholders.
 - **1.0.0:** first version.
@@ -134,13 +135,13 @@ All titles, materials, names and lore are in `clans.yml → gui`.
 ## How it works
 - **Combat logout:** with `punishment: NPC`, a mannequin (villager by default) stays in the world with your armor and health for `lifetime`. If someone kills it, it drops your inventory, the killer gets the kill (and any bounty), and you join again with an empty inventory. Pending punishments survive restarts (`data/combatlog.yml`).
 - **Safe zones:** while tagged, walking into a safe zone pushes you back with red particles. Ender pearls and chorus fruit into the zone are cancelled. PvP is disabled inside.
-- **Duels:** your inventory, health, food, XP, effects, gamemode and position are saved and restored when the duel ends, or right away if you disconnect. Lethal damage eliminates you without a real death (unless you hold a totem). Outsiders can't interfere. ELO only applies to 1v1 duels.
+- **Duels:** your inventory, health, food, XP, effects, gamemode and position are saved and restored when the duel ends, or right away if you disconnect. A copy is kept in `data/duels/` meanwhile, so a crash doesn't lose it. During a duel you can't drop, pick up or store items, and the blocks, arrows and tridents left in the arena are removed when it ends. Lethal damage eliminates you without a real death (unless you hold a totem). Outsiders can't interfere. ELO only applies to 1v1 duels.
 - **KOTH:** stay alone inside the zone for `capture-time`. When several players are inside it is contested and paused. Leaving or taking damage resets the capture (`reset-on-leave` / `reset-on-damage`).
 - **Supply Drop:** the location and countdown are announced, a beam of particles marks the spot, and a locked chest lands. Stay within `unlock-radius` without taking damage for `unlock-time` and it opens with random loot.
 - **Stats:** a single dedicated thread does all SQLite/YAML access. Data loads before join and saves every `save-interval` and on quit.
 
 ## Versioning and updates
-- Current version: `1.2.0` (`pom.xml` → `plugin.yml`). The version is stored in `plugins/RadiantPvP/.last-version`, and when it changes the console prints `previous version -> new version`, or a first-install notice.
+- Current version: `1.2.1` (`pom.xml` → `plugin.yml`). The version is stored in `plugins/RadiantPvP/.last-version`, and when it changes the console prints `previous version -> new version`, or a first-install notice.
 - `update-checker` in `config.yml` checks asynchronously against **GitHub** (`TTVPrivalo21/RadiantPvP`) or **Spigot**. With `spigot-resource-id: 0`, it looks the resource up by name on the `spigot-author-url` page. Network errors and 404s are ignored silently. With `notify-admins-on-join: true`, admins get a clickable notice when they join.
 
 ## Build

@@ -93,6 +93,7 @@ public final class RadiantPvP extends JavaPlugin {
         pm.registerEvents(combatLogger, this);
         pm.registerEvents(streaks, this);
         pm.registerEvents(duels, this);
+        pm.registerEvents(duels.guard(), this);
         pm.registerEvents(koth, this);
         pm.registerEvents(drops, this);
         pm.registerEvents(updates, this);

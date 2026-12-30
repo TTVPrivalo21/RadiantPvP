@@ -1,16 +1,23 @@
 package dev.privalo.pvp.duel;
 
+import dev.privalo.pvp.util.ItemCodec;
+import dev.privalo.pvp.util.Locs;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.logging.Logger;
 
 /** Everything a duel changes about a player, restored when it ends. */
 public final class PlayerSnapshot {
@@ -46,14 +53,63 @@ public final class PlayerSnapshot {
         allowFlight = player.getAllowFlight();
     }
 
+    private PlayerSnapshot(ConfigurationSection data, Logger logger) {
+        location = Locs.parse(data.getString("location"));
+        String items = data.getString("contents", "");
+        contents = ItemCodec.decodeAll(items, ItemCodec.slots(items), logger);
+        level = data.getInt("level");
+        exp = (float) data.getDouble("exp");
+        health = data.getDouble("health", 20);
+        food = data.getInt("food", 20);
+        saturation = (float) data.getDouble("saturation");
+        gameMode = GameMode.valueOf(data.getString("gamemode", "SURVIVAL"));
+        effects = new ArrayList<>();
+        for (Object effect : data.getList("effects", List.of())) {
+            if (effect instanceof PotionEffect potion) {
+                effects.add(potion);
+            }
+        }
+        fireTicks = data.getInt("fire");
+        allowFlight = data.getBoolean("flight");
+    }
+
+    /** Reads a snapshot written by {@link #write}. */
+    static PlayerSnapshot read(ConfigurationSection data, Logger logger) {
+        if (!data.isString("contents")) {
+            throw new IllegalArgumentException("falta 'contents'");
+        }
+        return new PlayerSnapshot(data, logger);
+    }
+
+    void write(ConfigurationSection data) {
+        data.set("location", Locs.serialize(location));
+        data.set("contents", ItemCodec.encodeAll(contents));
+        data.set("level", level);
+        data.set("exp", exp);
+        data.set("health", health);
+        data.set("food", food);
+        data.set("saturation", saturation);
+        data.set("gamemode", gameMode.name());
+        data.set("effects", effects);
+        data.set("fire", fireTicks);
+        data.set("flight", allowFlight);
+    }
+
+    /** Position before the duel; null when its world is no longer loaded. */
     public Location location() {
         return location;
     }
 
     /** Puts the player back exactly as they were (inventory, stats, effects, position). */
     public void restore(Player player, boolean teleport) {
+        // the cursor and the 2x2 grid are not part of the contents: closing would hand their items back
+        player.setItemOnCursor(null);
+        Inventory top = player.getOpenInventory().getTopInventory();
+        if (top.getType() == InventoryType.CRAFTING) {
+            top.clear();
+        }
         player.closeInventory();
-        player.getInventory().setContents(contents);
+        player.getInventory().setContents(Arrays.copyOf(contents, player.getInventory().getSize()));
         player.setLevel(level);
         player.setExp(exp);
         player.setGameMode(gameMode);
@@ -69,7 +125,7 @@ public final class PlayerSnapshot {
         player.setFireTicks(fireTicks);
         player.setFallDistance(0f);
         player.setAllowFlight(allowFlight);
-        if (teleport) {
+        if (teleport && location != null) {
             player.teleport(location);
         }
         player.updateInventory();
